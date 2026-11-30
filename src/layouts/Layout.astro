@@ -9,7 +9,6 @@ interface Props {
   description?: string;
   image?: string;
   imageAlt?: string;
-  noindex?: boolean;
 }
 
 const SITE_NAME = "played";
@@ -19,7 +18,6 @@ const {
   description = "a shelf of the games i've spent time with.",
   image = "/og-image.png",
   imageAlt = "A meadow and hills under a grey sky.",
-  noindex = false,
 } = Astro.props;
 
 const isHome = Astro.url.pathname === "/";
@@ -74,19 +72,11 @@ const jsonLd = {
     />
 
     <!-- Robots -->
-    {
-      noindex ? (
-        <meta name="robots" content="noindex, nofollow" />
-      ) : (
-        <Fragment>
-          <meta name="robots" content="index, follow" />
-          <meta
-            name="googlebot"
-            content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-          />
-        </Fragment>
-      )
-    }
+    <meta name="robots" content="index, follow" />
+    <meta
+      name="googlebot"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
