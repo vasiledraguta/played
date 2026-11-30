@@ -1,0 +1,147 @@
+---
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import Footer from "@/components/Footer.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = "games.draguta.dev",
+  description = "games i've played",
+  image = "/og-image.png",
+  imageAlt = "A meadow and hills, from the site's background video.",
+  noindex = false,
+} = Astro.props;
+
+const isHome = Astro.url.pathname === "/";
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const absoluteImage = new URL(image, Astro.site);
+const fullTitle =
+  title === "games.draguta.dev" ? title : `${title} | games.draguta.dev`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      name: "Vasile Draguța",
+      url: "https://draguta.dev",
+    },
+    {
+      "@type": "WebSite",
+      name: "games.draguta.dev",
+      url: "https://games.draguta.dev",
+    },
+  ],
+};
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO -->
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Vasile Draguța" />
+    <link rel="canonical" href={canonicalURL} />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(jsonLd)}
+    />
+
+    <!-- Theme Color -->
+    <meta
+      name="theme-color"
+      content="#fdfdfc"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111110"
+      media="(prefers-color-scheme: dark)"
+    />
+
+    <!-- Robots -->
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <Fragment>
+          <meta name="robots" content="index, follow" />
+          <meta
+            name="googlebot"
+            content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+          />
+        </Fragment>
+      )
+    }
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content="games.draguta.dev" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absoluteImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@vasiledraguta" />
+    <meta name="twitter:creator" content="@vasiledraguta" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Fonts -->
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-newsreader" />
+    <Font cssVariable="--font-jetbrains-mono" />
+
+    <ClientRouter />
+  </head>
+  <body>
+    <div class="flex flex-col min-h-dvh mx-auto px-6 max-w-xl">
+      {
+        !isHome && (
+          <header class="pt-16 sm:pt-24">
+            <a href="/" class="link-item tap">
+              ← index
+            </a>
+          </header>
+        )
+      }
+      <main
+        class:list={[
+          "flex-1 flex flex-col",
+          isHome ? "pt-16 sm:pt-24" : "pt-12",
+        ]}
+      >
+        <slot />
+      </main>
+      <Footer />
+    </div>
+  </body>
+</html>
