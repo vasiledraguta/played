@@ -12,11 +12,13 @@ interface Props {
   noindex?: boolean;
 }
 
+const SITE_NAME = "played";
+
 const {
-  title = "games.draguta.dev",
-  description = "games i've played",
+  title = SITE_NAME,
+  description = "a shelf of the games i've spent time with.",
   image = "/og-image.png",
-  imageAlt = "A meadow and hills, from the site's background video.",
+  imageAlt = "A meadow and hills under a grey sky.",
   noindex = false,
 } = Astro.props;
 
@@ -24,8 +26,7 @@ const isHome = Astro.url.pathname === "/";
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const absoluteImage = new URL(image, Astro.site);
-const fullTitle =
-  title === "games.draguta.dev" ? title : `${title} | games.draguta.dev`;
+const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -37,7 +38,7 @@ const jsonLd = {
     },
     {
       "@type": "WebSite",
-      name: "games.draguta.dev",
+      name: SITE_NAME,
       url: "https://games.draguta.dev",
     },
   ],
@@ -90,7 +91,7 @@ const jsonLd = {
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:site_name" content="games.draguta.dev" />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

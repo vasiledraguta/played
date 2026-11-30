@@ -1,6 +1,6 @@
 {
-  "name": "games.draguta.dev",
-  "short_name": "games",
+  "name": "played",
+  "short_name": "played",
   "icons": [
     {
       "src": "/favicon-192x192.png",
