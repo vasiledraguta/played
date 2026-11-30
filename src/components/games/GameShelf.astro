@@ -1,0 +1,383 @@
+---
+import type { ShelfGame } from "@/lib/games";
+import GameViewer from "./GameViewer";
+import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
+
+interface Props {
+  games: ShelfGame[];
+}
+
+const BAYS = 4;
+
+const { games } = Astro.props;
+const size = Math.ceil(games.length / BAYS);
+const bays = Array.from({ length: BAYS }, (_, i) =>
+  games.slice(i * size, (i + 1) * size)
+);
+const shelfVars = Object.entries({
+  "--spine-w": `${SPINE.width}px`,
+  "--spine-h": `${SPINE.height + 2 * SPINE.border}px`,
+  "--spine-border": `${SPINE.border}px`,
+  "--spine-pad": `${SPINE.pad}px`,
+  "--spine-tracking": SPINE.tracking,
+  "--spine-light": `linear-gradient(90deg, ${SPINE_LIGHT.map(([at, color]) => `${color} ${at}%`).join(", ")})`,
+  "--ink-light": SPINE_INK.light,
+  "--ink-dark": SPINE_INK.dark,
+  "--count": size,
+})
+  .map(([name, value]) => `${name}: ${value}`)
+  .join("; ");
+---
+
+<div class="room">
+  <div class="furniture" style={shelfVars} data-game-shelf>
+    {
+      bays.map((bay) => (
+        <ul class="shelf">
+          {bay.map((game) => (
+            <li>
+              <button
+                type="button"
+                class:list={["spine", game.ink === "dark" && "ink-dark"]}
+                style={`--spine: ${game.tone}; --spine-font: ${game.font}px`}
+                aria-haspopup="dialog"
+                aria-label={`${game.title}, ${game.meta}`}
+                data-spine
+                data-game={JSON.stringify(game)}
+              >
+                <span class="title" aria-hidden="true">
+                  {game.title}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<dialog class="viewer" data-game-viewer>
+  <div class="viewer-root">
+    <GameViewer client:idle />
+  </div>
+  <button type="button" class="viewer-close link-item tap" data-viewer-close>
+    close
+  </button>
+</dialog>
+
+<script>
+  import type { ShelfGame } from "@/lib/games";
+  import { loadBack } from "@/components/games/backDetails";
+  import {
+    requestClose,
+    showGame,
+    warmViewer,
+  } from "@/components/games/viewerStore";
+
+  const warmed = new Set<string>();
+
+  function warm(cover: string) {
+    warmViewer();
+    if (warmed.has(cover)) return;
+    warmed.add(cover);
+    void import("@/components/games/GameBox").then(({ preloadCase }) =>
+      preloadCase(cover)
+    );
+  }
+
+  function spineOf(event: Event) {
+    return (event.target as Element).closest<HTMLElement>("[data-spine]");
+  }
+
+  function gameOf(spine: HTMLElement): ShelfGame {
+    return JSON.parse(spine.dataset.game!);
+  }
+
+  function initShelf() {
+    const shelf = document.querySelector<HTMLElement>("[data-game-shelf]");
+    const dialog =
+      document.querySelector<HTMLDialogElement>("[data-game-viewer]");
+    if (!shelf || !dialog) return;
+
+    const onWarm = (event: Event) => {
+      const spine = spineOf(event);
+      if (!spine) return;
+      const { cover, id } = gameOf(spine);
+      warm(cover);
+      void loadBack(id);
+    };
+    const onOpen = (event: Event) => {
+      const spine = spineOf(event);
+      if (!spine || dialog.open) return;
+      const game = gameOf(spine);
+      const { x, y, width, height } = spine.getBoundingClientRect();
+      dialog.setAttribute("aria-label", game.title);
+      dialog.classList.remove("closing", "ready");
+      dialog.showModal();
+      showGame(
+        game,
+        { x, y, width, height },
+        {
+          onShown: () => {
+            spine.classList.add("lifted-out");
+            dialog.classList.add("ready");
+          },
+          onClosing: () => dialog.classList.add("closing"),
+          onClosed: () => {
+            spine.classList.remove("lifted-out");
+            dialog.classList.remove("ready");
+            dialog.close();
+          },
+        }
+      );
+    };
+
+    shelf.addEventListener("pointerover", onWarm);
+    shelf.addEventListener("focusin", onWarm);
+    shelf.addEventListener("click", onOpen);
+
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      requestClose();
+    });
+    dialog
+      .querySelector("[data-viewer-close]")
+      ?.addEventListener("click", () => requestClose());
+  }
+
+  document.addEventListener("astro:page-load", initShelf);
+</script>
+
+<style>
+  .room {
+    display: flex;
+    justify-content: center;
+    width: calc(100vw - 32px);
+    margin-inline: calc(50% - 50vw + 16px);
+  }
+
+  .furniture {
+    --head: 8px;
+    --plank: 18px;
+    --side: 10px;
+    --top: 12px;
+    --base: 10px;
+    --inset: 2px;
+    --gap: 1px;
+    --room: calc(100vw - 64px - 2 * var(--side));
+    --wall: light-dark(#f1f0ee, #181817);
+    --wall-shade: light-dark(rgb(33 32 28 / 0.1), rgb(0 0 0 / 0.55));
+    --side-shade: light-dark(rgb(33 32 28 / 0.08), rgb(0 0 0 / 0.45));
+    --plank-face: light-dark(#e4e3df, #262523);
+    --plank-lip: light-dark(#f9f9f8, #3a3935);
+    --plank-under: light-dark(#d3d2cd, #1d1d1b);
+    --contact: light-dark(rgb(33 32 28 / 0.18), rgb(0 0 0 / 0.6));
+    --pitch: calc(var(--spine-h) + var(--head) + var(--plank));
+    --floor: calc(var(--pitch) - var(--plank));
+    --bay:
+      linear-gradient(
+          to bottom,
+          transparent var(--floor),
+          var(--plank-lip) var(--floor) calc(var(--floor) + 2px),
+          var(--plank-face) calc(var(--floor) + 2px) calc(var(--pitch) - 3px),
+          var(--plank-under) calc(var(--pitch) - 3px)
+        )
+        0 0 / 100% var(--pitch),
+      linear-gradient(to right, var(--side-shade), transparent 12px),
+      linear-gradient(to left, var(--side-shade), transparent 12px),
+      linear-gradient(to bottom, var(--wall-shade), transparent 56px) 0 0 / 100%
+        var(--pitch),
+      linear-gradient(
+          to bottom,
+          transparent calc(var(--floor) - 14px),
+          var(--contact) var(--floor)
+        )
+        0 0 / 100% var(--pitch),
+      var(--wall);
+    display: grid;
+    grid-template-columns: max-content;
+    column-gap: var(--side);
+    border: var(--side) solid var(--plank-face);
+    border-top-width: var(--top);
+    border-bottom: var(--base) solid var(--plank-under);
+    border-radius: 3px;
+    background: var(--plank-face);
+    box-shadow:
+      inset 0 0 0 1px light-dark(rgb(33 32 28 / 0.06), rgb(0 0 0 / 0.4)),
+      0 1px 0 var(--plank-under);
+  }
+
+  @media (width >= 1080px) {
+    .furniture {
+      grid-template-columns: repeat(2, max-content);
+    }
+  }
+
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--spine-w));
+    column-gap: var(--gap);
+    row-gap: calc(var(--head) + var(--plank));
+    width: calc(
+      var(--count) * (var(--spine-w) + var(--gap)) - var(--gap) + 2 *
+        var(--inset)
+    );
+    margin: 0;
+    padding: var(--head) var(--inset) var(--plank);
+    list-style: none;
+    background: var(--bay);
+  }
+
+  @media (width < 600px) {
+    .furniture {
+      grid-template-columns: repeat(auto-fill, var(--spine-w));
+      column-gap: var(--gap);
+      row-gap: calc(var(--head) + var(--plank));
+      width: calc(
+        round(
+            down,
+            var(--room) - 2 * var(--inset) + var(--gap),
+            var(--spine-w) + var(--gap)
+          ) +
+          2 * var(--inset) - var(--gap) + 2 * var(--side)
+      );
+      padding: var(--head) var(--inset) var(--plank);
+      background: var(--bay);
+    }
+
+    .shelf {
+      display: contents;
+    }
+  }
+
+  .shelf li {
+    display: flex;
+  }
+
+  .spine {
+    --ink: var(--ink-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: var(--spine-w);
+    height: var(--spine-h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-block: var(--spine-border) solid #0b0b0a;
+    border-radius: 2px;
+    cursor: pointer;
+    background: var(--spine-light), var(--spine);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+    transition:
+      transform 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+
+  .spine:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+    transform: translateY(-6px);
+  }
+
+  @media (hover: hover) {
+    .spine:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 12px -6px rgb(0 0 0 / 0.45);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spine,
+    .spine:hover,
+    .spine:focus-visible {
+      transform: none;
+      transition: filter 150ms ease;
+    }
+
+    .spine:hover,
+    .spine:focus-visible {
+      filter: brightness(1.2);
+    }
+  }
+
+  .title {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: var(--spine-pad) 0;
+    overflow: hidden;
+    writing-mode: vertical-rl;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--spine-font);
+    font-weight: 600;
+    line-height: var(--spine-w);
+    letter-spacing: calc(1em / var(--spine-tracking));
+    text-align: center;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .spine.ink-dark {
+    --ink: var(--ink-dark);
+  }
+
+  .spine.lifted-out {
+    visibility: hidden;
+    transition: none;
+  }
+
+  .viewer {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+  }
+
+  .viewer::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background 200ms var(--ease-out),
+      backdrop-filter 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .viewer.ready:not(.closing)::backdrop {
+    background: rgb(0 0 0 / 0.12);
+    backdrop-filter: blur(3px);
+  }
+
+  .viewer-root {
+    position: absolute;
+    inset: 0;
+  }
+
+  .viewer-close {
+    position: absolute;
+    top: calc(var(--spacing) * 6);
+    right: calc(var(--spacing) * 6);
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .viewer.ready:not(.closing) .viewer-close {
+    opacity: 1;
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+</style>

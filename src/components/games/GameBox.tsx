@@ -1,0 +1,275 @@
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { NeutralToneMapping } from "three";
+import type { ShelfGame } from "@/lib/games";
+import { GameCase, squareUp, useFit, type Dock } from "./GameCase";
+import { loadFonts } from "./fonts";
+import { loadImage } from "./images";
+import { finish, getState, requestClose, shown } from "./viewerStore";
+
+export function preloadCase(cover: string) {
+  void loadImage(cover).catch(() => null);
+  void loadFonts();
+}
+
+export interface GameBoxProps {
+  game: ShelfGame | null;
+  session: number;
+  dock?: Dock;
+  closing: boolean;
+}
+
+const RAD_PER_PX = 0.012;
+const FLING_MS = 240;
+const HOLD_MS = 60;
+const PULL_MS = 150;
+const RETURN_MS = 220;
+
+type Stage = "dock" | "pull" | "present";
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = matchMedia(reducedMotionQuery);
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => matchMedia(reducedMotionQuery).matches,
+    () => false
+  );
+}
+
+function Studio() {
+  const invalidate = useThree((s) => s.invalidate);
+  const { floor } = useFit();
+  useEffect(() => invalidate(), [floor, invalidate]);
+
+  return (
+    <>
+      <Environment resolution={256} frames={1}>
+        <color attach="background" args={["#1c1c1c"]} />
+        <Lightformer
+          form="rect"
+          intensity={3}
+          scale={[8, 2.5, 1]}
+          position={[0, 5, 1]}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={3.5}
+          scale={[2.5, 7, 1]}
+          position={[-5, 0.5, 3]}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={2.5}
+          scale={[2, 7, 1]}
+          position={[5, 0.5, 2]}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.8}
+          scale={[7, 2, 1]}
+          position={[0, 4.5, 4.5]}
+          target={[0, 0, 0]}
+        />
+      </Environment>
+      <directionalLight
+        castShadow
+        position={[2, 4, 5]}
+        intensity={1.8}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+        shadow-camera-left={-1.6}
+        shadow-camera-right={1.6}
+        shadow-camera-top={1.6}
+        shadow-camera-bottom={-1.6}
+      />
+      <ContactShadows
+        position={[0, floor - 0.02, 0]}
+        opacity={0.45}
+        scale={5}
+        blur={2.6}
+        far={1.6}
+        resolution={512}
+      />
+    </>
+  );
+}
+
+export default function GameBox({
+  game,
+  session,
+  dock,
+  closing,
+}: GameBoxProps) {
+  const [open, setOpen] = useState(false);
+  const [stage, setStage] = useState<Stage>("dock");
+  const reducedMotion = useReducedMotion();
+  const spin = useRef(0);
+  const ready = useRef(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const invalidate = useRef(() => {});
+  const drag = useRef<{ start: number; x: number; t: number; v: number }>(null);
+  const moved = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  const caseKey = game ? `${game.cover}:${session}` : "";
+
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+
+  const schedule = (steps: [number, Stage][]) => {
+    clearTimers();
+    let at = 0;
+    for (const [ms, next] of steps) {
+      at += ms;
+      timers.current.push(setTimeout(() => setStage(next), at));
+    }
+  };
+
+  useLayoutEffect(() => {
+    clearTimers();
+    ready.current = false;
+    spin.current = 0;
+    setOpen(false);
+    setStage("dock");
+    return clearTimers;
+  }, [caseKey]);
+
+  useEffect(() => {
+    if (game) box.current?.focus();
+  }, [caseKey, game]);
+
+  useEffect(() => {
+    if (!closing) return;
+    clearTimers();
+    if (!ready.current) return finish();
+    spin.current = squareUp(spin.current);
+    setOpen(false);
+    setStage("pull");
+    schedule([[RETURN_MS, "dock"]]);
+    invalidate.current();
+  }, [closing]);
+
+  const onReady = useCallback(() => {
+    ready.current = true;
+    shown();
+    schedule([
+      [HOLD_MS, "pull"],
+      [PULL_MS, "present"],
+    ]);
+  }, []);
+
+  const onDocked = useCallback(() => {
+    if (getState()?.closing) finish();
+  }, []);
+
+  const busy = stage !== "present" || closing;
+
+  const turn = (radians: number) => {
+    if (busy) return;
+    spin.current += radians;
+    invalidate.current();
+  };
+
+  const toggle = () => {
+    if (busy || moved.current) return;
+    spin.current = squareUp(spin.current);
+    setOpen((o) => !o);
+  };
+
+  return (
+    <div
+      ref={box}
+      role="button"
+      tabIndex={-1}
+      aria-pressed={open}
+      aria-label={
+        game
+          ? `${game.title} case. drag or use arrow keys to spin, enter to open, escape to put it back`
+          : undefined
+      }
+      className="absolute inset-0 cursor-grab touch-none select-none outline-none active:cursor-grabbing"
+      onPointerDown={(e) => {
+        moved.current = false;
+        drag.current = { start: e.clientX, x: e.clientX, t: e.timeStamp, v: 0 };
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d) return;
+        const dx = e.clientX - d.x;
+        d.v = dx / Math.max(e.timeStamp - d.t, 1);
+        d.x = e.clientX;
+        d.t = e.timeStamp;
+        if (Math.abs(e.clientX - d.start) > 4) moved.current = true;
+        if (moved.current) turn(dx * RAD_PER_PX);
+      }}
+      onPointerUp={(e) => {
+        const d = drag.current;
+        drag.current = null;
+        if (d && moved.current && e.timeStamp - d.t < 80) {
+          turn(d.v * FLING_MS * RAD_PER_PX);
+        }
+      }}
+      onPointerLeave={() => (drag.current = null)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") toggle();
+        else if (e.key === "Escape" && open) setOpen(false);
+        else if (e.key === "ArrowLeft") turn(-Math.PI / 4);
+        else if (e.key === "ArrowRight") turn(Math.PI / 4);
+        else return;
+        e.preventDefault();
+      }}
+    >
+      <Canvas
+        aria-hidden
+        frameloop="demand"
+        dpr={[1, 2]}
+        shadows="percentage"
+        camera={{ position: [0, 0.75, 5.6], fov: 28 }}
+        gl={{ antialias: true }}
+        onCreated={(state) => {
+          state.gl.toneMapping = NeutralToneMapping;
+          invalidate.current = state.invalidate;
+        }}
+        onPointerMissed={() => {
+          if (!moved.current && !busy) requestClose();
+        }}
+      >
+        <Studio />
+        {game && (
+          <Suspense fallback={null}>
+            <GameCase
+              key={caseKey}
+              game={game}
+              open={open}
+              dock={dock}
+              stage={stage}
+              spin={spin}
+              reducedMotion={reducedMotion}
+              onReady={onReady}
+              onDocked={onDocked}
+              onToggle={toggle}
+            />
+          </Suspense>
+        )}
+      </Canvas>
+    </div>
+  );
+}

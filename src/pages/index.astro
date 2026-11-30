@@ -1,0 +1,18 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import GameShelf from "@/components/games/GameShelf.astro";
+import { getGames } from "@/lib/games";
+
+const games = await getGames();
+---
+
+<Layout>
+  <section>
+    <header class="mb-10">
+      <h1 class="wordmark">games</h1>
+      <p class="tagline">games i've played.</p>
+    </header>
+
+    <GameShelf games={games} />
+  </section>
+</Layout>
