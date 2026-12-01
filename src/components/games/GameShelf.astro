@@ -331,8 +331,6 @@ const shelfVars = Object.entries({
   }
 
   :global(:root[data-theme="dark"]) .furniture {
-    --rail: url("/textures/walnut-rail.webp");
-    --stile: url("/textures/walnut-stile.webp");
     --back: rgb(0 0 0 / 0.55);
     --occlusion: rgb(0 0 0 / 0.7);
     --surface: rgb(255 226 190 / 0.1);
@@ -345,8 +343,6 @@ const shelfVars = Object.entries({
 
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme="light"])) .furniture {
-      --rail: url("/textures/walnut-rail.webp");
-      --stile: url("/textures/walnut-stile.webp");
       --back: rgb(0 0 0 / 0.55);
       --occlusion: rgb(0 0 0 / 0.7);
       --surface: rgb(255 226 190 / 0.1);
