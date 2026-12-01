@@ -158,63 +158,116 @@ const shelfVars = Object.entries({
   }
 
   .furniture {
-    --head: 8px;
-    --plank: 18px;
-    --side: 10px;
-    --top: 12px;
+    --head: 10px;
+    --lip: 5px;
+    --face: 15px;
+    --plank: calc(var(--lip) + var(--face));
+    --side: 14px;
+    --top: 16px;
     --base: 10px;
     --inset: 2px;
     --gap: 1px;
     --room: calc(100vw - 64px - 2 * var(--side));
-    --wall: light-dark(#f1f0ee, #181817);
-    --wall-shade: light-dark(rgb(33 32 28 / 0.1), rgb(0 0 0 / 0.55));
-    --side-shade: light-dark(rgb(33 32 28 / 0.08), rgb(0 0 0 / 0.45));
-    --plank-face: light-dark(#e4e3df, #262523);
-    --plank-lip: light-dark(#f9f9f8, #3a3935);
-    --plank-under: light-dark(#d3d2cd, #1d1d1b);
-    --contact: light-dark(rgb(33 32 28 / 0.18), rgb(0 0 0 / 0.6));
     --pitch: calc(var(--spine-h) + var(--head) + var(--plank));
     --floor: calc(var(--pitch) - var(--plank));
-    --bay:
-      linear-gradient(
-          to bottom,
-          transparent var(--floor),
-          var(--plank-lip) var(--floor) calc(var(--floor) + 2px),
-          var(--plank-face) calc(var(--floor) + 2px) calc(var(--pitch) - 3px),
-          var(--plank-under) calc(var(--pitch) - 3px)
-        )
-        0 0 / 100% var(--pitch),
-      linear-gradient(to right, var(--side-shade), transparent 12px),
-      linear-gradient(to left, var(--side-shade), transparent 12px),
-      linear-gradient(to bottom, var(--wall-shade), transparent 56px) 0 0 / 100%
-        var(--pitch),
-      linear-gradient(
-          to bottom,
-          transparent calc(var(--floor) - 14px),
-          var(--contact) var(--floor)
-        )
-        0 0 / 100% var(--pitch),
-      var(--wall);
+    --rail: url("/textures/oak-rail.webp");
+    --stile: url("/textures/oak-stile.webp");
+    --back: rgb(58 34 12 / 0.5);
+    --occlusion: rgb(30 16 4 / 0.55);
+    --surface: rgb(255 244 222 / 0.32);
+    --arris: rgb(255 250 240 / 0.7);
+    --edge: rgb(40 22 6 / 0.45);
+    --contact: rgb(30 16 4 / 0.4);
+    --sheen: rgb(255 248 235 / 0.14);
+    --dusk: rgb(40 22 6 / 0.14);
+    --frame-light: linear-gradient(
+      165deg,
+      var(--sheen),
+      transparent 35%,
+      transparent 65%,
+      var(--dusk)
+    );
+    --stiles:
+      var(--stile) left top / 24px 512px repeat-y,
+      var(--stile) right top / 24px 512px repeat-y;
+    --boards: var(--rail) 0 0 / 512px 512px;
+    --plank-shading: linear-gradient(
+        to bottom,
+        transparent var(--floor),
+        var(--contact) var(--floor),
+        var(--surface) calc(var(--floor) + 2px),
+        var(--surface) calc(var(--floor) + var(--lip)),
+        var(--arris) calc(var(--floor) + var(--lip)),
+        var(--arris) calc(var(--floor) + var(--lip) + 1px),
+        rgb(255 255 255 / 0.06) calc(var(--floor) + var(--lip) + 1px),
+        transparent calc(var(--pitch) - 4px),
+        var(--edge) calc(var(--pitch) - 1px)
+      )
+      0 0 / 100% var(--pitch);
+    --back-panel: linear-gradient(
+        to bottom,
+        var(--back) var(--floor),
+        transparent var(--floor)
+      )
+      0 0 / 100% var(--pitch);
     display: grid;
     grid-template-columns: max-content;
     column-gap: var(--side);
-    border: var(--side) solid var(--plank-face);
-    border-top-width: var(--top);
-    border-bottom: var(--base) solid var(--plank-under);
+    border: solid transparent;
+    border-width: var(--top) var(--side) var(--base);
     border-radius: 3px;
-    background: var(--plank-face);
+    background: var(--frame-light), var(--stiles), var(--boards);
+    background-origin: border-box;
     box-shadow:
-      inset 0 0 0 1px light-dark(rgb(33 32 28 / 0.06), rgb(0 0 0 / 0.4)),
-      0 1px 0 var(--plank-under);
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 -1px 0 rgb(0 0 0 / 0.3),
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 26px 34px -24px rgb(0 0 0 / 0.55);
+  }
+
+  :global(:root[data-theme="dark"]) .furniture {
+    --rail: url("/textures/walnut-rail.webp");
+    --stile: url("/textures/walnut-stile.webp");
+    --back: rgb(0 0 0 / 0.55);
+    --occlusion: rgb(0 0 0 / 0.7);
+    --surface: rgb(255 226 190 / 0.1);
+    --arris: rgb(255 232 205 / 0.22);
+    --edge: rgb(0 0 0 / 0.6);
+    --contact: rgb(0 0 0 / 0.6);
+    --sheen: rgb(255 230 200 / 0.06);
+    --dusk: rgb(0 0 0 / 0.25);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .furniture {
+      --rail: url("/textures/walnut-rail.webp");
+      --stile: url("/textures/walnut-stile.webp");
+      --back: rgb(0 0 0 / 0.55);
+      --occlusion: rgb(0 0 0 / 0.7);
+      --surface: rgb(255 226 190 / 0.1);
+      --arris: rgb(255 232 205 / 0.22);
+      --edge: rgb(0 0 0 / 0.6);
+      --contact: rgb(0 0 0 / 0.6);
+      --sheen: rgb(255 230 200 / 0.06);
+      --dusk: rgb(0 0 0 / 0.25);
+    }
   }
 
   @media (width >= 1080px) {
     .furniture {
       grid-template-columns: repeat(2, max-content);
+      background:
+        var(--frame-light),
+        var(--stiles),
+        var(--stile) center top / 24px 512px repeat-y,
+        var(--boards);
+      background-origin: border-box;
     }
   }
 
   .shelf {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: repeat(auto-fill, var(--spine-w));
     column-gap: var(--gap);
@@ -226,7 +279,20 @@ const shelfVars = Object.entries({
     margin: 0;
     padding: var(--head) var(--inset) var(--plank);
     list-style: none;
-    background: var(--bay);
+    background: var(--plank-shading), var(--back-panel);
+  }
+
+  .shelf::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 var(--plank);
+    z-index: -1;
+    pointer-events: none;
+    box-shadow:
+      inset 0 22px 24px -10px var(--occlusion),
+      inset 18px 0 18px -12px var(--occlusion),
+      inset -18px 0 18px -12px var(--occlusion),
+      inset 0 -10px 14px -10px var(--occlusion);
   }
 
   @media (width < 600px) {
@@ -243,7 +309,20 @@ const shelfVars = Object.entries({
           2 * var(--inset) - var(--gap) + 2 * var(--side)
       );
       padding: var(--head) var(--inset) var(--plank);
-      background: var(--bay);
+      background:
+        var(--plank-shading),
+        linear-gradient(to bottom, var(--occlusion), transparent 28px) 0 0 /
+          100% var(--pitch),
+        var(--back-panel),
+        var(--frame-light),
+        var(--stiles),
+        var(--boards);
+      background-clip:
+        padding-box, padding-box, padding-box, border-box, border-box,
+        border-box, border-box;
+      background-origin:
+        padding-box, padding-box, padding-box, border-box, border-box,
+        border-box, border-box;
     }
 
     .shelf {
