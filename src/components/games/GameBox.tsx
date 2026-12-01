@@ -16,8 +16,9 @@ import { loadFonts } from "./fonts";
 import { loadImage } from "./images";
 import { finish, getState, requestClose, shown } from "./viewerStore";
 
-export function preloadCase(cover: string) {
+export function preloadCase(cover: string, sprites: string[]) {
   void loadImage(cover).catch(() => null);
+  for (const sprite of sprites) void loadImage(sprite).catch(() => null);
   void loadFonts();
 }
 

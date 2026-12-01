@@ -9,6 +9,10 @@ const games = defineCollection({
     year: z.number().int(),
     cover: z.url(),
     fit: z.enum(["cover", "contain"]).optional(),
+    spineFocus: z.number().min(0).max(1).optional(),
+    logo: z.url().optional(),
+    art: z.string().optional(),
+    logoArt: z.string().optional(),
     blurb: z.string().optional(),
     developer: z.string().optional(),
     publisher: z.string().optional(),
@@ -16,7 +20,6 @@ const games = defineCollection({
     order: z.number().int(),
     color: z.string(),
     tone: z.string(),
-    ink: z.enum(["light", "dark"]),
   }),
 });
 

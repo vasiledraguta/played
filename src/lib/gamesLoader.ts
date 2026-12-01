@@ -2,17 +2,23 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { Loader } from "astro/loaders";
 import sharp from "sharp";
+import { logoUrls, spineArt } from "./spineArt";
 
 const FALLBACK = {
   color: "rgb(27 27 27)",
   tone: "rgb(33 32 29)",
-  ink: "light",
 } as const;
-const PALETTE_VERSION = 5;
+const VERSION = 12;
 
-type Ink = "light" | "dark";
 type RGB = [number, number, number];
-type Spine = { color: string; tone: string; ink: Ink };
+type Spine = { color: string; tone: string };
+type Measured = Spine & { art?: string; logoArt?: string };
+type Raw = {
+  id: string;
+  cover: string;
+  logo?: string;
+  spineFocus?: number;
+};
 
 function hsv([r, g, b]: RGB) {
   const max = Math.max(r, g, b);
@@ -56,17 +62,17 @@ function vivid(rgb: RGB): RGB {
 }
 
 const CLOTH = {
-  oxblood: "rgb(122 46 46)",
-  rust: "rgb(161 74 42)",
-  ochre: "rgb(184 134 43)",
-  olive: "rgb(107 107 42)",
-  forest: "rgb(47 90 63)",
-  teal: "rgb(36 92 99)",
-  navy: "rgb(37 63 102)",
-  indigo: "rgb(58 58 115)",
-  plum: "rgb(94 47 85)",
-  charcoal: "rgb(43 42 39)",
-  bone: "rgb(217 210 195)",
+  oxblood: "rgb(115 72 70)",
+  rust: "rgb(140 96 76)",
+  ochre: "rgb(187 161 114)",
+  olive: "rgb(111 114 80)",
+  forest: "rgb(79 103 87)",
+  teal: "rgb(76 105 109)",
+  navy: "rgb(70 87 108)",
+  indigo: "rgb(77 77 101)",
+  plum: "rgb(100 73 90)",
+  charcoal: "rgb(58 56 53)",
+  bone: "rgb(218 212 199)",
 } as const;
 
 const HUES: [number, keyof typeof CLOTH][] = [
@@ -90,17 +96,12 @@ function clothFor(rgb: RGB, luma: number): Omit<Spine, "color"> {
         ? "bone"
         : "charcoal"
       : (HUES.find(([end]) => h * 60 < end)?.[1] ?? "oxblood");
-  return {
-    tone: CLOTH[name],
-    ink: name === "bone" || name === "ochre" ? "dark" : "light",
-  };
+  return { tone: CLOTH[name] };
 }
 
-async function palette(cover: string): Promise<Spine> {
+async function palette(cover: Buffer): Promise<Spine> {
   try {
-    const res = await fetch(cover);
-    if (!res.ok) return FALLBACK;
-    const image = sharp(Buffer.from(await res.arrayBuffer()));
+    const image = sharp(cover);
     const { data } = await image
       .clone()
       .resize(32, 32, { fit: "cover" })
@@ -151,6 +152,20 @@ async function palette(cover: string): Promise<Spine> {
   }
 }
 
+async function measure(raw: Raw): Promise<Measured> {
+  const res = await fetch(raw.cover).catch(() => null);
+  if (!res?.ok) return { ...FALLBACK };
+  const cover = Buffer.from(await res.arrayBuffer());
+  const [colors, spine] = await Promise.all([
+    palette(cover),
+    spineArt(cover, {
+      logos: logoUrls(raw.cover, raw.logo),
+      focus: raw.spineFocus,
+    }).catch(() => null),
+  ]);
+  return { ...colors, art: spine?.art, logoArt: spine?.logo };
+}
+
 export function gamesLoader(path: string): Loader {
   return {
     name: "games-loader",
@@ -166,32 +181,31 @@ export function gamesLoader(path: string): Loader {
       const file = fileURLToPath(new URL(path, config.root));
 
       const sync = async () => {
-        const list = JSON.parse(await readFile(file, "utf8")) as {
-          id: string;
-          cover: string;
-        }[];
+        const list = JSON.parse(await readFile(file, "utf8")) as Raw[];
         const ids = new Set(list.map((game) => game.id));
         let measured = 0;
 
         await Promise.all(
           list.map(async (raw, order) => {
-            const digest = generateDigest({ ...raw, order, PALETTE_VERSION });
-            const key = `palette:${raw.id}`;
-            const source = `${PALETTE_VERSION}:${raw.cover}`;
+            const source = [VERSION, raw.cover, raw.logo, raw.spineFocus].join(
+              ":"
+            );
+            const digest = generateDigest({ ...raw, order, source });
+            const key = `spine:${raw.id}`;
             const cached = JSON.parse(meta.get(key) ?? "null") as
-              (Spine & { source: string }) | null;
-            let spine: Spine;
+              (Measured & { source: string }) | null;
+            let spine: Measured;
             if (cached?.source === source) {
               spine = cached;
             } else {
-              spine = await palette(raw.cover);
+              spine = await measure(raw);
               meta.set(key, JSON.stringify({ ...spine, source }));
               measured++;
             }
-            const { color, tone, ink } = spine;
+            const { color, tone, art, logoArt } = spine;
             const data = await parseData({
               id: raw.id,
-              data: { ...raw, order, color, tone, ink },
+              data: { ...raw, order, color, tone, art, logoArt },
             });
             store.set({ id: raw.id, data, digest });
           })
@@ -200,9 +214,9 @@ export function gamesLoader(path: string): Loader {
         for (const id of store.keys()) {
           if (ids.has(id)) continue;
           store.delete(id);
-          meta.delete(`palette:${id}`);
+          meta.delete(`spine:${id}`);
         }
-        if (measured) logger.info(`measured ${measured} spine colours`);
+        if (measured) logger.info(`built ${measured} spines`);
       };
 
       await sync();

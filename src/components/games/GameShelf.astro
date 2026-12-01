@@ -1,7 +1,7 @@
 ---
 import type { ShelfGame } from "@/lib/games";
 import GameViewer from "./GameViewer";
-import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
+import { SPINE, SPINE_ART, SPINE_INK, SPINE_LIGHT } from "./spine";
 
 interface Props {
   games: ShelfGame[];
@@ -10,6 +10,8 @@ interface Props {
 const BAYS = 4;
 
 const { games } = Astro.props;
+const sprite = games[0]?.sprite;
+const logos = games[0]?.logos;
 const size = Math.ceil(games.length / BAYS);
 const bays = Array.from({ length: BAYS }, (_, i) =>
   games.slice(i * size, (i + 1) * size)
@@ -19,6 +21,11 @@ const shelfVars = Object.entries({
   "--spine-h": `${SPINE.height + 2 * SPINE.border}px`,
   "--spine-border": `${SPINE.border}px`,
   "--spine-pad": `${SPINE.pad}px`,
+  "--spine-band": `${SPINE_ART.band}px`,
+  "--band": SPINE_ART.bandColor,
+  "--sprite": `url(${sprite})`,
+  "--logos": `url(${logos})`,
+  "--sprite-count": games.length,
   "--spine-tracking": SPINE.tracking,
   "--spine-light": `linear-gradient(90deg, ${SPINE_LIGHT.map(([at, color]) => `${color} ${at}%`).join(", ")})`,
   "--ink-light": SPINE_INK.light,
@@ -29,31 +36,41 @@ const shelfVars = Object.entries({
   .join("; ");
 ---
 
-<div class="room">
-  <div class="furniture" style={shelfVars} data-game-shelf>
-    {
-      bays.map((bay) => (
-        <ul class="shelf">
-          {bay.map((game) => (
-            <li>
-              <button
-                type="button"
-                class:list={["spine", game.ink === "dark" && "ink-dark"]}
-                style={`--spine: ${game.tone}; --spine-font: ${game.font}px`}
-                aria-haspopup="dialog"
-                aria-label={`${game.title}, ${game.meta}`}
-                data-spine
-                data-game={JSON.stringify(game)}
-              >
-                <span class="title" aria-hidden="true">
-                  {game.title}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ))
-    }
+{sprite && <link rel="preload" as="image" href={sprite} fetchpriority="high" />}
+{logos && <link rel="preload" as="image" href={logos} fetchpriority="high" />}
+
+<div class="stage">
+  <div class="room">
+    <div class="furniture" style={shelfVars} data-game-shelf>
+      {
+        bays.map((bay) => (
+          <ul class="shelf">
+            {bay.map((game) => (
+              <li>
+                <button
+                  type="button"
+                  class="spine"
+                  style={`--spine: ${game.tone}; --i: ${game.index}; --spine-font: ${game.font}px`}
+                  aria-haspopup="dialog"
+                  aria-label={`${game.title}, ${game.meta}`}
+                  data-spine
+                  data-game={JSON.stringify(game)}
+                >
+                  <span class="year" aria-hidden="true">
+                    {game.meta}
+                  </span>
+                  {!game.hasLogo && (
+                    <span class="title" aria-hidden="true">
+                      {game.title}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
   </div>
 </div>
 
@@ -77,12 +94,12 @@ const shelfVars = Object.entries({
 
   const warmed = new Set<string>();
 
-  function warm(cover: string) {
+  function warm(cover: string, sprites: string[]) {
     warmViewer();
     if (warmed.has(cover)) return;
     warmed.add(cover);
     void import("@/components/games/GameBox").then(({ preloadCase }) =>
-      preloadCase(cover)
+      preloadCase(cover, sprites)
     );
   }
 
@@ -103,8 +120,8 @@ const shelfVars = Object.entries({
     const onWarm = (event: Event) => {
       const spine = spineOf(event);
       if (!spine) return;
-      const { cover, id } = gameOf(spine);
-      warm(cover);
+      const { cover, id, sprite, logos } = gameOf(spine);
+      warm(cover, [sprite, logos]);
       void loadBack(id);
     };
     const onOpen = (event: Event) => {
@@ -150,6 +167,12 @@ const shelfVars = Object.entries({
 </script>
 
 <style>
+  .stage {
+    display: grid;
+    flex: 1;
+    align-items: center;
+  }
+
   .room {
     display: flex;
     justify-content: center;
@@ -335,7 +358,7 @@ const shelfVars = Object.entries({
   }
 
   .spine {
-    --ink: var(--ink-light);
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -344,14 +367,47 @@ const shelfVars = Object.entries({
     margin: 0;
     padding: 0;
     border: 0;
-    border-block: var(--spine-border) solid #0b0b0a;
-    border-radius: 2px;
+    border-block: var(--spine-border) solid #0b0c0e;
+    border-radius: 3px;
     cursor: pointer;
-    background: var(--spine-light), var(--spine);
-    box-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+    background:
+      var(--logos) calc(var(--i) * var(--spine-w) * -1) bottom /
+        calc(var(--sprite-count) * var(--spine-w))
+        calc(100% - var(--spine-band)) no-repeat,
+      var(--sprite) calc(var(--i) * var(--spine-w) * -1) bottom /
+        calc(var(--sprite-count) * var(--spine-w))
+        calc(100% - var(--spine-band)) no-repeat,
+      linear-gradient(
+        to bottom,
+        var(--band) var(--spine-band),
+        var(--spine) var(--spine-band)
+      );
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.3),
+      1px 0 2px rgb(0 0 0 / 0.25);
     transition:
       transform 150ms var(--ease-out),
       box-shadow 150ms var(--ease-out);
+  }
+
+  .spine::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--spine-border)) 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        to bottom,
+        #3a3c40,
+        #0b0c0e var(--spine-border),
+        transparent var(--spine-border),
+        transparent calc(100% - var(--spine-border)),
+        #0b0c0e calc(100% - var(--spine-border)),
+        #2b2d31
+      ),
+      var(--spine-light);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   }
 
   .spine:focus-visible {
@@ -388,20 +444,32 @@ const shelfVars = Object.entries({
     padding: var(--spine-pad) 0;
     overflow: hidden;
     writing-mode: vertical-rl;
-    color: var(--ink);
+    color: var(--ink-light);
     font-family: var(--font-sans);
     font-size: var(--spine-font);
     font-weight: 600;
     line-height: var(--spine-w);
     letter-spacing: calc(1em / var(--spine-tracking));
+    text-shadow:
+      0 0 2px rgb(0 0 0 / 0.7),
+      0 1px 4px rgb(0 0 0 / 0.5);
     text-align: center;
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
-  .spine.ink-dark {
-    --ink: var(--ink-dark);
+  .year {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 100%;
+    height: var(--spine-band);
+    color: var(--ink-dark);
+    font-family: var(--font-mono);
+    font-size: 7px;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid rgb(0 0 0 / 0.18);
   }
 
   .spine.lifted-out {

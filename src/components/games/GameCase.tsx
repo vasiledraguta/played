@@ -176,15 +176,19 @@ const geometry = {
   stackRing: new TorusGeometry(0.182, 0.004, 6, 96),
 };
 
-function useArt(img: HTMLImageElement, game: ShelfGame) {
-  const { title, meta, tone, font, ink, fit } = game;
+function useArt(
+  img: HTMLImageElement,
+  sprites: HTMLImageElement[],
+  game: ShelfGame
+) {
+  const { title, meta, tone, font, fit, index, hasLogo } = game;
   const art = useMemo(
     () => ({
       cover: coverTexture(img, fit),
-      spine: spineTexture(game),
+      spine: spineTexture(sprites, game),
       label: labelTexture(img, game),
     }),
-    [img, title, meta, tone, font, ink, fit]
+    [img, sprites, title, meta, tone, font, fit, index, hasLogo]
   );
 
   useEffect(() => () => Object.values(art).forEach((t) => t.dispose()), [art]);
@@ -288,7 +292,13 @@ export function GameCase({
 }: GameCaseProps) {
   if (!fontsLoaded()) use(loadFonts());
   const img = loadedImage(game.cover) ?? use(loadImage(game.cover));
-  const art = useArt(img, game);
+  const sprite = loadedImage(game.sprite) ?? use(loadImage(game.sprite));
+  const logos = loadedImage(game.logos) ?? use(loadImage(game.logos));
+  const sprites = useMemo(
+    () => (game.hasLogo ? [sprite, logos] : [sprite]),
+    [sprite, logos, game.hasLogo]
+  );
+  const art = useArt(img, sprites, game);
   const back = useBack(img, game);
   const root = useRef<Group>(null);
   const lid = useRef<Group>(null);
