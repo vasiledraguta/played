@@ -7,10 +7,9 @@ const games = await getGames();
 ---
 
 <Layout>
-  <section>
-    <header class="mb-10">
+  <section class="flex-1 flex flex-col">
+    <header class="mb-6">
       <h1 class="wordmark">played</h1>
-      <p class="tagline">a shelf of the games i've spent time with.</p>
     </header>
 
     <GameShelf games={games} />

@@ -116,7 +116,7 @@ const jsonLd = {
     <div class="flex flex-col min-h-dvh mx-auto px-6 max-w-xl">
       {
         !isHome && (
-          <header class="pt-16 sm:pt-24">
+          <header class="pt-10 sm:pt-12">
             <a href="/" class="link-item tap">
               ← index
             </a>
@@ -126,7 +126,7 @@ const jsonLd = {
       <main
         class:list={[
           "flex-1 flex flex-col",
-          isHome ? "pt-16 sm:pt-24" : "pt-12",
+          isHome ? "pt-10 sm:pt-12" : "pt-8",
         ]}
       >
         <slot />

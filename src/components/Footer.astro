@@ -1,12 +1,9 @@
 ---
 import ThemeToggle from "@/components/ThemeToggle.astro";
-
-const currentYear = new Date().getFullYear();
 ---
 
-<footer class="mt-section py-10 flex items-center justify-between text-muted">
+<footer class="py-6 flex items-center justify-between text-muted">
   <div class="flex items-center gap-4">
-    <p>© {currentYear}</p>
     <a href="https://draguta.dev" class="link-item tap">draguta.dev</a>
   </div>
   <ThemeToggle />
