@@ -1,7 +1,7 @@
 ---
 import type { ShelfGame } from "@/lib/games";
 import GameViewer from "./GameViewer";
-import { SPINE, SPINE_ART, SPINE_INK, SPINE_LIGHT } from "./spine";
+import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
 
 interface Props {
   games: ShelfGame[];
@@ -23,15 +23,12 @@ const shelfVars = Object.entries({
   "--spine-h": `${SPINE.height + 2 * SPINE.border}px`,
   "--spine-border": `${SPINE.border}px`,
   "--spine-pad": `${SPINE.pad}px`,
-  "--spine-band": `${SPINE_ART.band}px`,
-  "--band": SPINE_ART.bandColor,
   "--sprite": `url(${sprite})`,
   "--logos": `url(${logos})`,
   "--sprite-count": games.length,
   "--spine-tracking": SPINE.tracking,
   "--spine-light": `linear-gradient(90deg, ${SPINE_LIGHT.map(([at, color]) => `${color} ${at}%`).join(", ")})`,
   "--ink-light": SPINE_INK.light,
-  "--ink-dark": SPINE_INK.dark,
   "--count": BAY_SIZE,
 })
   .map(([name, value]) => `${name}: ${value}`)
@@ -72,9 +69,6 @@ const shelfVars = Object.entries({
                   data-spine
                   data-game={JSON.stringify(game)}
                 >
-                  <span class="year" aria-hidden="true">
-                    {game.meta}
-                  </span>
                   {!game.hasLogo && (
                     <span class="title" aria-hidden="true">
                       {game.title}
@@ -466,16 +460,10 @@ const shelfVars = Object.entries({
     cursor: pointer;
     background:
       var(--logos) calc(var(--i) * var(--spine-w) * -1) bottom /
-        calc(var(--sprite-count) * var(--spine-w))
-        calc(100% - var(--spine-band)) no-repeat,
+        calc(var(--sprite-count) * var(--spine-w)) 100% no-repeat,
       var(--sprite) calc(var(--i) * var(--spine-w) * -1) bottom /
-        calc(var(--sprite-count) * var(--spine-w))
-        calc(100% - var(--spine-band)) no-repeat,
-      linear-gradient(
-        to bottom,
-        var(--band) var(--spine-band),
-        var(--spine) var(--spine-band)
-      );
+        calc(var(--sprite-count) * var(--spine-w)) 100% no-repeat,
+      var(--spine);
     box-shadow:
       0 1px 1px rgb(0 0 0 / 0.3),
       1px 0 2px rgb(0 0 0 / 0.25);
@@ -551,19 +539,6 @@ const shelfVars = Object.entries({
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
-  }
-
-  .year {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 100%;
-    height: var(--spine-band);
-    color: var(--ink-dark);
-    font-family: var(--font-mono);
-    font-size: 7px;
-    letter-spacing: -0.02em;
-    border-bottom: 1px solid rgb(0 0 0 / 0.18);
   }
 
   .spine.lifted-out {

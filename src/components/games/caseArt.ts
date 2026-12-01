@@ -2,7 +2,7 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
 import type { ShelfGame } from "@/lib/games";
 import type { BackDetails } from "./backDetails";
 import { MONO, SANS } from "./fonts";
-import { SPINE, SPINE_ART, SPINE_INK, SPINE_LIGHT } from "./spine";
+import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
 
 const INK = "#f3e7c6";
 const PAPER = "#f2f1ec";
@@ -329,21 +329,18 @@ export function coverTexture(img: HTMLImageElement, fit: ShelfGame["fit"]) {
 
 export function spineTexture(
   sprites: HTMLImageElement[],
-  { title, meta, tone, font, index, hasLogo }: ShelfGame
+  { title, tone, font, index, hasLogo }: ShelfGame
 ) {
   const k = 6;
   const w = SPINE.width * k;
   const h = SPINE.height * k;
-  const band = SPINE_ART.band * k;
-  const art = h - band;
   const [canvas, ctx] = surface(w, h);
 
   ctx.fillStyle = tone;
   ctx.fillRect(0, 0, w, h);
   ctx.imageSmoothingQuality = "high";
   for (const sprite of sprites) {
-    const cell =
-      sprite.naturalHeight * (SPINE.width / (SPINE.height - SPINE_ART.band));
+    const cell = sprite.naturalHeight * (SPINE.width / SPINE.height);
     ctx.drawImage(
       sprite,
       index * cell,
@@ -351,38 +348,29 @@ export function spineTexture(
       cell,
       sprite.naturalHeight,
       0,
-      band,
+      0,
       w,
-      art
+      h
     );
   }
-
-  ctx.fillStyle = SPINE_ART.bandColor;
-  ctx.fillRect(0, 0, w, band);
-  ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
-  ctx.fillRect(0, band - k, w, k);
 
   const light = ctx.createLinearGradient(0, 0, w, 0);
   for (const [at, color] of SPINE_LIGHT) light.addColorStop(at / 100, color);
   ctx.fillStyle = light;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = SPINE_INK.dark;
-  ctx.font = `400 ${7 * k}px ${MONO}`;
-  ctx.fillText(meta, w / 2, band / 2, w * 0.9);
-
   if (hasLogo) return texture(canvas);
 
-  ctx.translate(w / 2, band + art / 2);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.translate(w / 2, h / 2);
   ctx.rotate(Math.PI / 2);
   ctx.font = `600 ${font * k}px ${SANS}`;
   ctx.letterSpacing = `${(font * k) / SPINE.tracking}px`;
   ctx.shadowColor = "rgba(0, 0, 0, 0.7)";
   ctx.shadowBlur = 2 * k;
   ctx.fillStyle = SPINE_INK.light;
-  ctx.fillText(title.toUpperCase(), 0, 0, (art / k - 2 * SPINE.pad) * k);
+  ctx.fillText(title.toUpperCase(), 0, 0, (SPINE.height - 2 * SPINE.pad) * k);
 
   return texture(canvas);
 }

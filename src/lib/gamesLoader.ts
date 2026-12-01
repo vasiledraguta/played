@@ -8,7 +8,7 @@ const FALLBACK = {
   color: "rgb(27 27 27)",
   tone: "rgb(33 32 29)",
 } as const;
-const VERSION = 12;
+const VERSION = 13;
 
 type RGB = [number, number, number];
 type Spine = { color: string; tone: string };

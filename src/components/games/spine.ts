@@ -18,13 +18,11 @@ export const SPINE_LIGHT: [number, string][] = [
 ];
 
 export const SPINE_ART = {
-  band: 34,
   scale: 2,
   focus: 0.14,
   zoom: 1.4,
   logoScale: 3,
   logoInset: 6,
-  bandColor: "#eeece6",
 };
 
-export const SPINE_INK = { light: "#f2ecdf", dark: "#21201c" };
+export const SPINE_INK = { light: "#f2ecdf" };
