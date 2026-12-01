@@ -54,34 +54,32 @@ const shelfVars = Object.entries({
 <div class="stage">
   <div class="room" data-shelf-room aria-busy="true">
     <div class="furniture" style={shelfVars} data-game-shelf>
-      {
-        bays.map((bay) => (
-          <ul class="shelf">
-            {bay.map((game) => (
-              <li>
-                <button
-                  type="button"
-                  class="spine"
-                  style={`--spine: ${game.tone}; --i: ${game.index}; --spine-font: ${game.font}px`}
-                  aria-haspopup="dialog"
-                  aria-label={`${game.title}, ${game.meta}`}
-                  data-spine
-                  data-game={JSON.stringify(game)}
-                >
-                  <span class="year" aria-hidden="true">
-                    {game.meta}
+      {bays.map((bay) => (
+        <ul class="shelf">
+          {bay.map((game) => (
+            <li>
+              <button
+                type="button"
+                class="spine"
+                style={`--spine: ${game.tone}; --i: ${game.index}; --spine-font: ${game.font}px`}
+                aria-haspopup="dialog"
+                aria-label={`${game.title}, ${game.meta}`}
+                data-spine
+                data-game={JSON.stringify(game)}
+              >
+                <span class="year" aria-hidden="true">
+                  {game.meta}
+                </span>
+                {!game.hasLogo && (
+                  <span class="title" aria-hidden="true">
+                    {game.title}
                   </span>
-                  {!game.hasLogo && (
-                    <span class="title" aria-hidden="true">
-                      {game.title}
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))
-      }
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))}
     </div>
   </div>
   <div class="loader" role="status">
