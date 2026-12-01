@@ -35,12 +35,12 @@ import {
   coverTexture,
   filmNormal,
   labelTexture,
-  NOTE_PAGE,
   noteTexture,
   spineTexture,
   tapeTexture,
 } from "./caseArt";
 import { useBackDetails, type BackDetails } from "./backDetails";
+import { NOTE_PAGE } from "./notePage";
 import { fontsLoaded, loadFonts, loadHand } from "./fonts";
 import { loadedImage, loadImage } from "./images";
 

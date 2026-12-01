@@ -1,7 +1,19 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
 import type { ShelfGame } from "@/lib/games";
 import type { BackDetails } from "./backDetails";
-import { HAND, MONO, SANS } from "./fonts";
+import { MONO, SANS } from "./fonts";
+import { wrapNote } from "@/lib/notes";
+import {
+  NOTE_BASELINE,
+  NOTE_MARGIN,
+  NOTE_PX,
+  NOTE_ROWS,
+  NOTE_RULE,
+  NOTE_TEXT_LEFT,
+  NOTE_TEXT_WIDTH,
+  NOTE_TOP,
+  noteFont,
+} from "./notePage";
 import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
 
 const INK = "#f3e7c6";
@@ -489,16 +501,8 @@ export function filmNormal() {
   return film;
 }
 
-export const NOTE_PAGE = { width: 1, height: 1.3 };
-
-const NOTE_PX = 1024;
-const NOTE_RULE = 98;
-const NOTE_TOP = 176;
-const NOTE_MARGIN = 128;
-
 export function noteTexture(text: string, seed: string) {
-  const w = NOTE_PX;
-  const h = Math.round(NOTE_PX * (NOTE_PAGE.height / NOTE_PAGE.width));
+  const { width: w, height: h } = NOTE_PX;
   const [canvas, ctx] = surface(w, h);
   const rand = random(`note:${seed}`);
 
@@ -539,26 +543,22 @@ export function noteTexture(text: string, seed: string) {
   ctx.fillRect(NOTE_MARGIN, 40, 3, h);
   ctx.restore();
 
-  ctx.font = `500 82px ${HAND}`;
+  ctx.font = noteFont();
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "rgba(24, 22, 20, 0.88)";
-  const left = NOTE_MARGIN + 26;
-  const width = w - left - 56;
-  const rows = Math.floor((h - NOTE_TOP - 40) / NOTE_RULE);
-  const lines: string[] = [];
-  for (const paragraph of text.split("\n")) {
-    const room = rows - lines.length;
-    if (room <= 0) break;
-    lines.push(...wrap(ctx, paragraph.trim(), width, room));
+  const { lines } = wrapNote(text);
+  if (lines.length > NOTE_ROWS) {
+    lines.length = NOTE_ROWS;
+    lines[NOTE_ROWS - 1] = `${lines[NOTE_ROWS - 1].trimEnd()}…`;
   }
   lines.forEach((line, i) => {
     ctx.save();
     ctx.translate(
-      left + rand() * 6,
-      NOTE_TOP + (i + 1) * NOTE_RULE - 14 + (rand() - 0.5) * 5
+      NOTE_TEXT_LEFT + rand() * 6,
+      NOTE_TOP + (i + 1) * NOTE_RULE - NOTE_BASELINE + (rand() - 0.5) * 5
     );
     ctx.rotate((rand() - 0.5) * 0.012);
-    ctx.fillText(line, 0, 0);
+    ctx.fillText(line, 0, 0, NOTE_TEXT_WIDTH);
     ctx.restore();
   });
 
