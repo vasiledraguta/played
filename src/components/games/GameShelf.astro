@@ -39,8 +39,20 @@ const shelfVars = Object.entries({
 {sprite && <link rel="preload" as="image" href={sprite} fetchpriority="high" />}
 {logos && <link rel="preload" as="image" href={logos} fetchpriority="high" />}
 
+<noscript>
+  <style is:inline>
+    [data-shelf-room] {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    [data-shelf-room] + [role="status"] {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
 <div class="stage">
-  <div class="room">
+  <div class="room" data-shelf-room aria-busy="true">
     <div class="furniture" style={shelfVars} data-game-shelf>
       {
         bays.map((bay) => (
@@ -71,6 +83,10 @@ const shelfVars = Object.entries({
         ))
       }
     </div>
+  </div>
+  <div class="loader" role="status">
+    <span class="loader-ring" aria-hidden="true"></span>
+    <span class="sr-only">Loading shelf</span>
   </div>
 </div>
 
@@ -111,7 +127,35 @@ const shelfVars = Object.entries({
     return JSON.parse(spine.dataset.game!);
   }
 
+  const IMAGE_URL = /url\("?(.*?)"?\)/g;
+
+  function reveal(room: HTMLElement) {
+    if (room.dataset.ready !== undefined) return;
+    const urls = new Set<string>();
+    const sources = [
+      room.querySelector(".furniture"),
+      room.querySelector("[data-spine]"),
+    ];
+    for (const source of sources) {
+      if (!source) continue;
+      const { backgroundImage } = getComputedStyle(source);
+      for (const [, url] of backgroundImage.matchAll(IMAGE_URL)) urls.add(url);
+    }
+    const decoded = [...urls].map((src) => {
+      const image = new Image();
+      image.src = src;
+      return image.decode();
+    });
+    const timeout = new Promise((resolve) => setTimeout(resolve, 4000));
+    void Promise.race([Promise.allSettled(decoded), timeout]).then(() => {
+      room.dataset.ready = "";
+      room.removeAttribute("aria-busy");
+    });
+  }
+
   function initShelf() {
+    const room = document.querySelector<HTMLElement>("[data-shelf-room]");
+    if (room) reveal(room);
     const shelf = document.querySelector<HTMLElement>("[data-game-shelf]");
     const dialog =
       document.querySelector<HTMLDialogElement>("[data-game-viewer]");
@@ -173,11 +217,55 @@ const shelfVars = Object.entries({
     align-items: center;
   }
 
+  .stage > * {
+    grid-area: 1 / 1;
+  }
+
+  .loader {
+    display: grid;
+    place-self: center;
+    place-items: center;
+    opacity: 0;
+    animation: loader-in 300ms ease 400ms forwards;
+    pointer-events: none;
+  }
+
+  .room[data-ready] + .loader {
+    display: none;
+  }
+
+  .loader-ring {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid color-mix(in srgb, var(--color-muted) 25%, transparent);
+    border-top-color: var(--color-muted);
+    border-radius: 50%;
+    animation: loader-spin 800ms linear infinite;
+  }
+
+  @keyframes loader-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes loader-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
   .room {
     display: flex;
     justify-content: center;
     width: calc(100vw - 32px);
     margin-inline: calc(50% - 50vw + 16px);
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .room:not([data-ready]) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .furniture {
