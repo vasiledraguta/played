@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import Footer from "@/components/Footer.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
 
 interface Props {
   title?: string;
@@ -115,20 +115,32 @@ const jsonLd = {
     <div
       class:list={[
         "flex flex-col min-h-dvh mx-auto",
-        isHome ? "justify-center w-fit max-w-full px-4 pt-6" : "max-w-xl px-6",
+        isHome
+          ? "justify-center w-fit max-w-full px-4 py-6"
+          : "max-w-xl px-6 py-10",
       ]}
     >
-      {!isHome && (
-        <header class="pt-10 sm:pt-12">
-          <a href="/" class="link-item tap">
-            ← index
+      <header class="mb-6 flex items-center justify-between gap-6">
+        <div class="flex items-baseline gap-3">
+          {isHome ? (
+            <h1 class="wordmark">played</h1>
+          ) : (
+            <a href="/" class="wordmark link-item tap">
+              played
+            </a>
+          )}
+          <slot name="meta" />
+        </div>
+        <div class="flex items-center gap-4 text-muted">
+          <a href="https://draguta.dev" class="link-item tap">
+            me
           </a>
-        </header>
-      )}
-      <main class:list={["flex flex-col", isHome ? "pt-6" : "flex-1 pt-8"]}>
+          <ThemeToggle />
+        </div>
+      </header>
+      <main class:list={["flex flex-col", !isHome && "flex-1"]}>
         <slot />
       </main>
-      <Footer />
     </div>
   </body>
 </html>
