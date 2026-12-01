@@ -10,6 +10,7 @@ export interface BackDetails {
 }
 
 const pending = new Map<string, Promise<BackDetails>>();
+const listeners = new Set<() => void>();
 const loaded = new Map<string, BackDetails>();
 
 export function loadBack(id: string) {
@@ -41,15 +42,27 @@ export function loadedBack(id: string) {
   return loaded.get(id);
 }
 
+export function setNote(id: string, note: string | undefined) {
+  const next = { ...(loaded.get(id) ?? { shots: [] }), note };
+  loaded.set(id, next);
+  pending.set(id, Promise.resolve(next));
+  for (const listener of listeners) listener();
+}
+
 export function useBackDetails(id: string | undefined) {
   const [details, setDetails] = useState(() => id && loadedBack(id));
   useEffect(() => {
     if (!id) return setDetails(undefined);
     let live = true;
-    setDetails(loadedBack(id));
+    const sync = () => {
+      if (live) setDetails(loadedBack(id));
+    };
+    sync();
+    listeners.add(sync);
     void loadBack(id).then((next) => live && setDetails(next));
     return () => {
       live = false;
+      listeners.delete(sync);
     };
   }, [id]);
   return details || undefined;
