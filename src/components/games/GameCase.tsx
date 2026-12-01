@@ -1,4 +1,5 @@
 import {
+  Suspense,
   use,
   useEffect,
   useLayoutEffect,
@@ -34,10 +35,13 @@ import {
   coverTexture,
   filmNormal,
   labelTexture,
+  NOTE_PAGE,
+  noteTexture,
   spineTexture,
+  tapeTexture,
 } from "./caseArt";
-import { loadBack, loadedBack } from "./backDetails";
-import { fontsLoaded, loadFonts } from "./fonts";
+import { useBackDetails, type BackDetails } from "./backDetails";
+import { fontsLoaded, loadFonts, loadHand } from "./fonts";
 import { loadedImage, loadImage } from "./images";
 
 export interface Dock {
@@ -67,6 +71,7 @@ const CORNER = 0.02;
 const BEVEL = 0.004;
 const INSET = 0.022;
 const LID_OPEN = -2.44;
+const LID_FLAT = -2.98;
 const DISC_Z = -D / 2 + T + 0.03;
 
 export const TAU = Math.PI * 2;
@@ -174,6 +179,8 @@ const geometry = {
   discMirror: new RingGeometry(0.17, 0.19, 96),
   discHub: new RingGeometry(0.075, 0.17, 96),
   stackRing: new TorusGeometry(0.182, 0.004, 6, 96),
+  page: new PlaneGeometry(NOTE_PAGE.width, NOTE_PAGE.height),
+  tape: new PlaneGeometry(0.3, 0.09),
 };
 
 function useArt(
@@ -195,17 +202,12 @@ function useArt(
   return art;
 }
 
-function useBack(img: HTMLImageElement, game: ShelfGame) {
-  const { id, title, meta, color } = game;
-  const [details, setDetails] = useState(() => loadedBack(id));
-  useEffect(() => {
-    let live = true;
-    void loadBack(id).then((next) => live && setDetails(next));
-    return () => {
-      live = false;
-    };
-  }, [id]);
-
+function useBack(
+  img: HTMLImageElement,
+  game: ShelfGame,
+  details: BackDetails | undefined
+) {
+  const { title, meta, color } = game;
   const back = useMemo(
     () => backTexture(img, game, details),
     [img, title, meta, color, details]
@@ -262,6 +264,48 @@ const material = {
   paper: new MeshStandardMaterial({ color: "#ecebe6", roughness: 0.8 }),
 };
 
+function Note({ seed, text }: { seed: string; text: string }) {
+  use(loadHand());
+  const art = useMemo(
+    () => ({ page: noteTexture(text, seed), tape: tapeTexture(seed) }),
+    [text, seed]
+  );
+  useEffect(() => () => Object.values(art).forEach((t) => t.dispose()), [art]);
+  const invalidate = useThree((s) => s.invalidate);
+  useLayoutEffect(() => invalidate(), [art, invalidate]);
+
+  return (
+    <group
+      position={[W / 2 + 0.02, 0.02, -T - 0.0095]}
+      rotation={[0, Math.PI, 0.025]}
+    >
+      <Part geometry={geometry.page}>
+        <meshStandardMaterial map={art.page} alphaTest={0.5} roughness={0.92} />
+      </Part>
+      {[-1, 1].map((side) => (
+        <mesh
+          key={side}
+          geometry={geometry.tape}
+          position={[
+            side * (NOTE_PAGE.width / 2 - 0.05),
+            NOTE_PAGE.height / 2 - 0.04,
+            0.0012,
+          ]}
+          rotation={[0, 0, -side * 0.7]}
+          receiveShadow
+        >
+          <meshStandardMaterial
+            map={art.tape}
+            transparent
+            depthWrite={false}
+            roughness={0.35}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function Part({
   children,
   ...props
@@ -299,7 +343,8 @@ export function GameCase({
     [sprite, logos, game.hasLogo]
   );
   const art = useArt(img, sprites, game);
-  const back = useBack(img, game);
+  const details = useBackDetails(game.id);
+  const back = useBack(img, game, details);
   const root = useRef<Group>(null);
   const lid = useRef<Group>(null);
   const settled = useRef(false);
@@ -325,7 +370,7 @@ export function GameCase({
     },
     open: {
       position: [0.635 * fit.open, 0, 0],
-      rotation: [0, -0.35, 0],
+      rotation: [0, details?.note ? -0.12 : -0.35, 0],
       scale: fit.open,
     },
   };
@@ -365,7 +410,7 @@ export function GameCase({
       easing.damp(
         lid.current.rotation,
         "y",
-        open && !away ? LID_OPEN : 0,
+        open && !away ? (details?.note ? LID_FLAT : LID_OPEN) : 0,
         time,
         dt
       ),
@@ -500,6 +545,11 @@ export function GameCase({
             position={[W / 2, side * (H / 2 - 0.09), -T - 0.009]}
           />
         ))}
+        {details?.note && (
+          <Suspense fallback={null}>
+            <Note seed={game.id} text={details.note} />
+          </Suspense>
+        )}
       </group>
     </group>
   );

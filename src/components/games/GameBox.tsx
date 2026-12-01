@@ -11,6 +11,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { NeutralToneMapping } from "three";
 import type { ShelfGame } from "@/lib/games";
+import { useBackDetails } from "./backDetails";
 import { GameCase, squareUp, useFit, type Dock } from "./GameCase";
 import { loadFonts } from "./fonts";
 import { loadImage } from "./images";
@@ -129,6 +130,7 @@ export default function GameBox({
   const moved = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   const caseKey = game ? `${game.cover}:${session}` : "";
+  const note = useBackDetails(game?.id)?.note;
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -203,7 +205,7 @@ export default function GameBox({
       aria-pressed={open}
       aria-label={
         game
-          ? `${game.title} case. drag or use arrow keys to spin, enter to open, escape to put it back`
+          ? `${game.title} case${note ? ", with a note inside" : ""}. drag or use arrow keys to spin, enter to open, escape to put it back`
           : undefined
       }
       className="absolute inset-0 cursor-grab touch-none select-none outline-none active:cursor-grabbing"
@@ -271,6 +273,11 @@ export default function GameBox({
           </Suspense>
         )}
       </Canvas>
+      {note && (
+        <p className="sr-only" aria-live="polite">
+          {open ? `note inside: ${note}` : ""}
+        </p>
+      )}
     </div>
   );
 }

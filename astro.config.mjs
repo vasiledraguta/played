@@ -58,6 +58,15 @@ export default defineConfig({
         "monospace",
       ],
     },
+    {
+      provider: fontProviders.google(),
+      name: "Caveat",
+      cssVariable: "--font-hand",
+      weights: ["500"],
+      styles: ["normal"],
+      subsets: ["latin", "latin-ext"],
+      fallbacks: ["cursive"],
+    },
   ],
 
   image: {

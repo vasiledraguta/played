@@ -1,7 +1,7 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
 import type { ShelfGame } from "@/lib/games";
 import type { BackDetails } from "./backDetails";
-import { MONO, SANS } from "./fonts";
+import { HAND, MONO, SANS } from "./fonts";
 import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
 
 const INK = "#f3e7c6";
@@ -487,4 +487,114 @@ export function filmNormal() {
   film = new CanvasTexture(canvas);
   film.wrapS = film.wrapT = RepeatWrapping;
   return film;
+}
+
+export const NOTE_PAGE = { width: 1, height: 1.3 };
+
+const NOTE_PX = 1024;
+const NOTE_RULE = 98;
+const NOTE_TOP = 176;
+const NOTE_MARGIN = 128;
+
+export function noteTexture(text: string, seed: string) {
+  const w = NOTE_PX;
+  const h = Math.round(NOTE_PX * (NOTE_PAGE.height / NOTE_PAGE.width));
+  const [canvas, ctx] = surface(w, h);
+  const rand = random(`note:${seed}`);
+
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, 22);
+  for (let x = 0; x <= w; x += 14 + rand() * 18) {
+    ctx.lineTo(x, 12 + rand() * 22);
+  }
+  ctx.lineTo(w, 24);
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fillStyle = "#fbf8ef";
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = `rgba(120, 100, 70, ${0.02 + rand() * 0.04})`;
+    ctx.fillRect(rand() * w, rand() * h, 1 + rand() * 2, 1 + rand() * 2);
+  }
+  const fade = ctx.createRadialGradient(
+    w / 2,
+    h / 2,
+    w * 0.35,
+    w / 2,
+    h / 2,
+    w * 0.95
+  );
+  fade.addColorStop(0, "rgba(140, 115, 70, 0)");
+  fade.addColorStop(1, "rgba(140, 115, 70, 0.14)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = "rgba(96, 140, 196, 0.42)";
+  for (let y = NOTE_TOP; y < h - 30; y += NOTE_RULE) ctx.fillRect(0, y, w, 2);
+  ctx.fillStyle = "rgba(214, 84, 84, 0.5)";
+  ctx.fillRect(NOTE_MARGIN, 40, 3, h);
+  ctx.restore();
+
+  ctx.font = `500 82px ${HAND}`;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "rgba(24, 22, 20, 0.88)";
+  const left = NOTE_MARGIN + 26;
+  const width = w - left - 56;
+  const rows = Math.floor((h - NOTE_TOP - 40) / NOTE_RULE);
+  const lines: string[] = [];
+  for (const paragraph of text.split("\n")) {
+    const room = rows - lines.length;
+    if (room <= 0) break;
+    lines.push(...wrap(ctx, paragraph.trim(), width, room));
+  }
+  lines.forEach((line, i) => {
+    ctx.save();
+    ctx.translate(
+      left + rand() * 6,
+      NOTE_TOP + (i + 1) * NOTE_RULE - 14 + (rand() - 0.5) * 5
+    );
+    ctx.rotate((rand() - 0.5) * 0.012);
+    ctx.fillText(line, 0, 0);
+    ctx.restore();
+  });
+
+  return texture(canvas);
+}
+
+export function tapeTexture(seed: string) {
+  const w = 320;
+  const h = 96;
+  const [canvas, ctx] = surface(w, h);
+  const rand = random(`tape:${seed}`);
+  const edge = (x: number, dir: number) => {
+    const points: [number, number][] = [];
+    for (let y = 0; y <= h; y += 6 + rand() * 6) {
+      points.push([x + dir * rand() * 10, Math.min(y, h)]);
+    }
+    return points;
+  };
+
+  ctx.beginPath();
+  for (const [x, y] of edge(4, 1)) ctx.lineTo(x, y);
+  for (const [x, y] of edge(w - 4, -1).reverse()) ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(238, 230, 196, 0.62)";
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  for (let i = 0; i < 14; i++) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.04 + rand() * 0.08})`;
+    ctx.fillRect(0, rand() * h, w, 1 + rand() * 3);
+  }
+  ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.fillRect(0, 0, w, 3);
+  ctx.fillStyle = "rgba(90, 80, 50, 0.12)";
+  ctx.fillRect(0, h - 3, w, 3);
+  ctx.restore();
+
+  return texture(canvas);
 }

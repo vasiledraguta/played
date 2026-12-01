@@ -8,6 +8,7 @@ function family(name: string, fallback: string) {
 
 export const SANS = family("--font-inter", "Inter, system-ui, sans-serif");
 export const MONO = family("--font-jetbrains-mono", "ui-monospace, monospace");
+export const HAND = family("--font-hand", "cursive");
 
 let fonts: Promise<unknown> | null = null;
 let loaded = false;
@@ -26,4 +27,11 @@ export function loadFonts() {
 
 export function fontsLoaded() {
   return loaded;
+}
+
+let hand: Promise<unknown> | null = null;
+
+export function loadHand() {
+  hand ??= document.fonts.load(`500 64px ${HAND}`).catch(() => null);
+  return hand;
 }

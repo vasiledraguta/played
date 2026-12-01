@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { loadImage } from "./images";
 
 export interface BackDetails {
   blurb?: string;
+  note?: string;
   developer?: string;
   publisher?: string;
   shots: HTMLImageElement[];
@@ -37,4 +39,18 @@ export function loadBack(id: string) {
 
 export function loadedBack(id: string) {
   return loaded.get(id);
+}
+
+export function useBackDetails(id: string | undefined) {
+  const [details, setDetails] = useState(() => id && loadedBack(id));
+  useEffect(() => {
+    if (!id) return setDetails(undefined);
+    let live = true;
+    setDetails(loadedBack(id));
+    void loadBack(id).then((next) => live && setDetails(next));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  return details || undefined;
 }
