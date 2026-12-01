@@ -8,7 +8,7 @@ import react from "@astrojs/react";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://games.draguta.dev",
+  site: "https://played.draguta.dev",
   trailingSlash: "never",
   devToolbar: {
     enabled: true,

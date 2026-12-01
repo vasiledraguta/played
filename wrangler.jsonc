@@ -7,5 +7,5 @@
     "not_found_handling": "none",
     "html_handling": "drop-trailing-slash",
   },
-  "routes": [{ "pattern": "games.draguta.dev", "custom_domain": true }],
+  "routes": [{ "pattern": "played.draguta.dev", "custom_domain": true }],
 }

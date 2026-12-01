@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://games.draguta.dev/sitemap-index.xml
+Sitemap: https://played.draguta.dev/sitemap-index.xml
