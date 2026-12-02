@@ -106,6 +106,13 @@ const shelfVars = Object.entries({
     warmViewer,
   } from "@/components/games/viewerStore";
 
+  const SHELF_KEYS: Record<string, (index: number, last: number) => number> = {
+    ArrowRight: (index) => index + 1,
+    ArrowLeft: (index) => index - 1,
+    Home: () => 0,
+    End: (_, last) => last,
+  };
+
   const warmed = new Set<string>();
 
   function warm(cover: string, sprites: string[]) {
@@ -159,17 +166,20 @@ const shelfVars = Object.entries({
       document.querySelector<HTMLDialogElement>("[data-game-viewer]");
     if (!shelf || !dialog) return;
 
-    const onWarm = (event: Event) => {
-      const spine = spineOf(event);
-      if (!spine) return;
-      const { cover, id, sprite, logos } = gameOf(spine);
-      warm(cover, [sprite, logos]);
-      void loadBack(id);
+    const spines = [...shelf.querySelectorAll<HTMLElement>("[data-spine]")];
+    let current = spines[0];
+    let queued: HTMLElement | undefined;
+    for (const spine of spines) spine.tabIndex = spine === current ? 0 : -1;
+
+    const rove = (spine: HTMLElement) => {
+      if (current) current.tabIndex = -1;
+      spine.tabIndex = 0;
+      current = spine;
     };
-    const onOpen = (event: Event) => {
-      const spine = spineOf(event);
-      if (!spine || dialog.open) return;
+
+    const open = (spine: HTMLElement) => {
       const game = gameOf(spine);
+      rove(spine);
       const { x, y, width, height } = spine.getBoundingClientRect();
       dialog.setAttribute("aria-label", game.title);
       dialog.classList.remove("closing", "ready");
@@ -187,14 +197,52 @@ const shelfVars = Object.entries({
             spine.classList.remove("lifted-out");
             dialog.classList.remove("ready");
             dialog.close();
+            const next = queued;
+            queued = undefined;
+            if (!next) return;
+            next.focus();
+            open(next);
+          },
+          onStep: (direction) => {
+            const next = spines[spines.indexOf(spine) + direction];
+            if (!next || queued) return;
+            queued = next;
+            requestClose();
           },
         }
       );
     };
 
+    const onWarm = (event: Event) => {
+      const spine = spineOf(event);
+      if (!spine) return;
+      const { cover, id, sprite, logos } = gameOf(spine);
+      warm(cover, [sprite, logos]);
+      void loadBack(id);
+    };
+    const onFocus = (event: Event) => {
+      const spine = spineOf(event);
+      if (spine) rove(spine);
+    };
+    const onOpen = (event: Event) => {
+      const spine = spineOf(event);
+      if (spine && !dialog.open) open(spine);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const spine = spineOf(event);
+      const move = SHELF_KEYS[event.key];
+      if (!spine || !move || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      event.preventDefault();
+      spines[move(spines.indexOf(spine), spines.length - 1)]?.focus();
+    };
+
     shelf.addEventListener("pointerover", onWarm);
     shelf.addEventListener("focusin", onWarm);
+    shelf.addEventListener("focusin", onFocus);
     shelf.addEventListener("click", onOpen);
+    shelf.addEventListener("keydown", onKey);
 
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();

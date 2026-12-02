@@ -5,6 +5,7 @@ export interface ViewerHooks {
   onShown?: () => void;
   onClosing?: () => void;
   onClosed?: () => void;
+  onStep?: (direction: 1 | -1) => void;
 }
 
 export interface ViewerState {
@@ -40,6 +41,11 @@ export function requestClose() {
   if (!state?.active || state.closing) return;
   hooks.onClosing?.();
   set({ ...state, closing: true });
+}
+
+export function step(direction: 1 | -1) {
+  if (!state?.active || state.closing) return;
+  hooks.onStep?.(direction);
 }
 
 export function shown() {

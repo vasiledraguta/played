@@ -9,6 +9,7 @@ interface Props {
   description?: string;
   image?: string;
   imageAlt?: string;
+  header?: boolean;
 }
 
 const SITE_NAME = "played";
@@ -18,6 +19,7 @@ const {
   description = "a shelf of the games i've spent time with.",
   image = "/og-image.png",
   imageAlt = "A small smiling face above the name Vasile Draguța and the word played.",
+  header = true,
 } = Astro.props;
 
 const isHome = Astro.url.pathname === "/";
@@ -120,24 +122,26 @@ const jsonLd = {
           : "max-w-xl px-6 py-10",
       ]}
     >
-      <header class="mb-6 flex items-center justify-between gap-6">
-        <div class="flex items-baseline gap-3">
-          {isHome ? (
-            <h1 class="wordmark">played</h1>
-          ) : (
-            <a href="/" class="wordmark link-item tap">
-              played
+      {header && (
+        <header class="mb-6 flex items-center justify-between gap-6">
+          <div class="flex items-baseline gap-3">
+            {isHome ? (
+              <h1 class="wordmark">played</h1>
+            ) : (
+              <a href="/" class="wordmark link-item tap">
+                played
+              </a>
+            )}
+            <slot name="meta" />
+          </div>
+          <div class="flex items-center gap-4 text-muted">
+            <a href="https://draguta.dev" class="link-item tap">
+              me
             </a>
-          )}
-          <slot name="meta" />
-        </div>
-        <div class="flex items-center gap-4 text-muted">
-          <a href="https://draguta.dev" class="link-item tap">
-            me
-          </a>
-          <ThemeToggle />
-        </div>
-      </header>
+            <ThemeToggle />
+          </div>
+        </header>
+      )}
       <main class:list={["flex flex-col", !isHome && "flex-1"]}>
         <slot />
       </main>
