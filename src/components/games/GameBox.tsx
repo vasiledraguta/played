@@ -15,7 +15,7 @@ import { useBackDetails } from "./backDetails";
 import { GameCase, squareUp, useFit, type Dock } from "./GameCase";
 import { loadFonts } from "./fonts";
 import { loadImage } from "./images";
-import { finish, getState, requestClose, shown } from "./viewerStore";
+import { finish, getState, requestClose, shown, step } from "./viewerStore";
 
 export function preloadCase(cover: string, sprites: string[]) {
   void loadImage(cover).catch(() => null);
@@ -31,12 +31,19 @@ export interface GameBoxProps {
 }
 
 const RAD_PER_PX = 0.012;
+const SPIN_PER_SECOND = 2.4;
+const SPIN_KEYS = { a: -1, d: 1 } as const;
 const FLING_MS = 240;
 const HOLD_MS = 60;
 const PULL_MS = 150;
 const RETURN_MS = 220;
 
 type Stage = "dock" | "pull" | "present";
+type SpinKey = keyof typeof SPIN_KEYS;
+
+function isSpinKey(key: string): key is SpinKey {
+  return key === "a" || key === "d";
+}
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 function useReducedMotion() {
@@ -129,8 +136,16 @@ export default function GameBox({
   const drag = useRef<{ start: number; x: number; t: number; v: number }>(null);
   const moved = useRef(false);
   const box = useRef<HTMLDivElement>(null);
+  const held = useRef(new Set<SpinKey>());
+  const frame = useRef(0);
+  const busyRef = useRef(false);
   const caseKey = game ? `${game.cover}:${session}` : "";
   const note = useBackDetails(game?.id)?.note;
+
+  const stopSpin = () => {
+    held.current.clear();
+    cancelAnimationFrame(frame.current);
+  };
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -152,7 +167,11 @@ export default function GameBox({
     spin.current = 0;
     setOpen(false);
     setStage("dock");
-    return clearTimers;
+    stopSpin();
+    return () => {
+      clearTimers();
+      stopSpin();
+    };
   }, [caseKey]);
 
   useEffect(() => {
@@ -184,11 +203,33 @@ export default function GameBox({
   }, []);
 
   const busy = stage !== "present" || closing;
+  busyRef.current = busy;
 
   const turn = (radians: number) => {
-    if (busy) return;
+    if (busyRef.current) return;
     spin.current += radians;
     invalidate.current();
+  };
+
+  const startSpin = (key: SpinKey) => {
+    if (held.current.has(key)) return;
+    held.current.add(key);
+    if (held.current.size > 1) return;
+    let last = performance.now();
+    const tick = (now: number) => {
+      if (!held.current.size) return;
+      let direction = 0;
+      for (const k of held.current) direction += SPIN_KEYS[k];
+      turn((direction * SPIN_PER_SECOND * Math.min(now - last, 50)) / 1000);
+      last = now;
+      frame.current = requestAnimationFrame(tick);
+    };
+    frame.current = requestAnimationFrame(tick);
+  };
+
+  const endSpin = (key: SpinKey) => {
+    held.current.delete(key);
+    if (!held.current.size) cancelAnimationFrame(frame.current);
   };
 
   const toggle = () => {
@@ -205,7 +246,7 @@ export default function GameBox({
       aria-pressed={open}
       aria-label={
         game
-          ? `${game.title} case${note ? ", with a note inside" : ""}. drag or use arrow keys to spin, enter to open, escape to put it back`
+          ? `${game.title} case${note ? ", with a note inside" : ""}. drag or use a and d to spin, left and right arrows for the previous or next game, enter to open, escape to put it back`
           : undefined
       }
       className="absolute inset-0 cursor-grab touch-none select-none outline-none active:cursor-grabbing"
@@ -232,13 +273,21 @@ export default function GameBox({
       }}
       onPointerLeave={() => (drag.current = null)}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") toggle();
-        else if (e.key === "Escape" && open) setOpen(false);
-        else if (e.key === "ArrowLeft") turn(-Math.PI / 4);
-        else if (e.key === "ArrowRight") turn(Math.PI / 4);
-        else return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        if (key === "Enter" || key === " ") toggle();
+        else if (key === "Escape" && open) setOpen(false);
+        else if (isSpinKey(key)) startSpin(key);
+        else if (key === "ArrowLeft" || key === "ArrowRight") {
+          if (!e.repeat && !busy) step(key === "ArrowLeft" ? -1 : 1);
+        } else return;
         e.preventDefault();
       }}
+      onKeyUp={(e) => {
+        const key = e.key.toLowerCase();
+        if (isSpinKey(key)) endSpin(key);
+      }}
+      onBlur={stopSpin}
     >
       <Canvas
         aria-hidden
