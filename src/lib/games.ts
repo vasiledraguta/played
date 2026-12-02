@@ -28,7 +28,7 @@ function spriteUrl(
 export async function getGames() {
   const entries = await sortedGames();
   const sprite = spriteUrl("/spines.webp", entries, (data) => data.art);
-  const logos = spriteUrl("/logos.png", entries, (data) => data.logoArt);
+  const logos = spriteUrl("/logos.webp", entries, (data) => data.logoArt);
   return Promise.all(
     entries.map(async ({ id, data }, index) => {
       const cover = await getImage({
