@@ -12,9 +12,7 @@ function spineFont(title: string) {
 
 export async function sortedGames() {
   const entries = await getCollection("games");
-  return entries.sort(
-    (a, b) => a.data.year - b.data.year || a.data.order - b.data.order
-  );
+  return entries.sort((a, b) => a.data.order - b.data.order);
 }
 
 function spriteUrl(
