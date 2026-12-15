@@ -67,7 +67,6 @@
     "year": 2002,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/40990/library_600x900_2x.jpg",
     "blurb": "It’s 1930. After an inadvertent brush with the mafia, cabdriver Tommy Angelo is reluctantly thrust into the world of organized crime. Initially, he is uneasy about falling in with the Salieri family, but soon the rewards become too big to ignore.",
-    "note": "test\ntest\ntest",
     "developer": "Illusion Softworks",
     "publisher": "2K",
     "shots": [
@@ -738,6 +737,22 @@
     ]
   },
   {
+    "id": "gta-vi",
+    "title": "GTA VI",
+    "year": 2026,
+    "cover": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1818/2ebe6fa868c682fcd3d7c5bc866bc95697c02aa4c8f16dc2.jpg",
+    "logo": "https://cdn2.steamgriddb.com/logo/fd8cf493db5a9c2e3c03e76d722518f7.png",
+    "blurb": "Vice City, USA. Jason and Lucia have always known the deck is stacked against them. But when an easy score goes wrong, they find themselves on the darkest side of the sunniest place in America, in the middle of a criminal conspiracy stretching across the state of Leonida — forced to rely on each other more than ever if they want to make it out alive.",
+    "developer": "Rockstar Games",
+    "publisher": "Rockstar Games",
+    "shots": [
+      "https://gmedia.playstation.com/is/image/SIEPDC/grand-theft-auto-vi-screenshot-01-en-06may25?wid=1600",
+      "https://gmedia.playstation.com/is/image/SIEPDC/grand-theft-auto-vi-screenshot-02-en-06may25?wid=1600",
+      "https://gmedia.playstation.com/is/image/SIEPDC/grand-theft-auto-vi-screenshot-03-en-06may25?wid=1600",
+      "https://gmedia.playstation.com/is/image/SIEPDC/grand-theft-auto-vi-screenshot-04-en-06may25?wid=1600"
+    ]
+  },
+  {
     "id": "murdered-soul-suspect",
     "title": "Murdered: Soul Suspect",
     "year": 2014,
@@ -996,12 +1011,26 @@
     ]
   },
   {
+    "id": "slay-the-spire",
+    "title": "Slay the Spire",
+    "year": 2019,
+    "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/library_600x900_2x.jpg",
+    "blurb": "We fused card games and roguelikes together to make the best single player deckbuilder we could. Craft a unique deck, encounter bizarre creatures, discover relics of immense power, and Slay the Spire!",
+    "developer": "Mega Crit",
+    "publisher": "Mega Crit",
+    "shots": [
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_c171816f7ecd35b5b46d2fa27532f4c5b8ca3cc5.1920x1080.jpg",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_01aa3e7759e457bfbf2422f31c325d7b3ba8a6eb.1920x1080.jpg",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_b757436d08ba08292796bfed9c60e7cc99d5f2c3.1920x1080.jpg",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/ss_1299d7fe55771cf564848c5046fbef7936178440.1920x1080.jpg"
+    ]
+  },
+  {
     "id": "astros-playroom",
     "title": "Astro's Playroom",
     "year": 2020,
-    "cover": "https://image.api.playstation.com/vulcan/ap/rnd/202502/1908/3d17c33239dab88c7e2f24af50140b3f6fa555e6030d5704.png",
+    "cover": "https://image.api.playstation.com/vulcan/ap/rnd/202502/1908/5c3f6eb25719d364f490736453e9dc420ed6b92761b8248b.png",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Astro%27s_Playroom_logo.svg/1280px-Astro%27s_Playroom_logo.svg.png",
-    "fit": "contain",
     "blurb": "Astro's Playroom is a 2020 platform game developed and published by Sony Interactive Entertainment for the PlayStation 5. A sequel to Astro Bot Rescue Mission, the game comes pre-installed on every console, serving additionally as a free tech demo for the DualSense controller.",
     "developer": "Team Asobi",
     "publisher": "Sony Interactive Entertainment",
