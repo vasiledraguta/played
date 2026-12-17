@@ -50,7 +50,6 @@ export async function getGames() {
         cover: cover.src,
         color: data.color,
         tone: data.tone,
-        fit: data.fit ?? "cover",
         font: spineFont(data.title),
       };
     })

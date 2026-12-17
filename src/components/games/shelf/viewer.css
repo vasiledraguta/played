@@ -1,0 +1,50 @@
+.game-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+
+.game-viewer::backdrop {
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background 200ms var(--ease-out),
+    backdrop-filter 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.game-viewer.ready:not(.closing)::backdrop {
+  background: rgb(0 0 0 / 0.12);
+  backdrop-filter: blur(3px);
+}
+
+.game-viewer-root {
+  position: absolute;
+  inset: 0;
+}
+
+.game-viewer-close {
+  position: absolute;
+  top: calc(var(--spacing) * 6);
+  right: calc(var(--spacing) * 6);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.game-viewer.ready:not(.closing) .game-viewer-close {
+  opacity: 1;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}

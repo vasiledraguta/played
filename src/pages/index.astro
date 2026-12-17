@@ -1,12 +1,37 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import GameShelf from "@/components/games/GameShelf.astro";
+import { shelfCssHref } from "@/components/games/shelf/stylesheet";
 import { getGames } from "@/lib/games";
 
 const games = await getGames();
+const sprite = games[0]?.sprite;
+const logos = games[0]?.logos;
+const shelfStylesheet = shelfCssHref(games);
 ---
 
 <Layout>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={shelfStylesheet} />
+    {sprite && (
+      <link rel="preload" as="image" href={sprite} fetchpriority="high" />
+    )}
+    {logos && (
+      <link rel="preload" as="image" href={logos} fetchpriority="high" />
+    )}
+    <link
+      rel="preload"
+      as="image"
+      href="/textures/oak-rail.webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/textures/oak-stile.webp"
+      fetchpriority="high"
+    />
+  </Fragment>
   <p slot="meta" class="text-muted">
     {games.length} games
   </p>

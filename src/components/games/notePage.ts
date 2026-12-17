@@ -11,11 +11,8 @@ export const NOTE_PX = {
 export const NOTE_RULE = 90;
 export const NOTE_TOP = 176;
 export const NOTE_MARGIN = 128;
-export const NOTE_FONT_SIZE = 70;
+const NOTE_FONT_SIZE = 70;
 export const NOTE_BASELINE = 12;
 export const NOTE_TEXT_LEFT = NOTE_MARGIN + 26;
 export const NOTE_TEXT_WIDTH = NOTE_PX.width - NOTE_TEXT_LEFT - 56;
-
-export function noteFont(size = NOTE_FONT_SIZE) {
-  return `500 ${size}px ${HAND}`;
-}
+export const NOTE_FONT = `500 ${NOTE_FONT_SIZE}px ${HAND}`;

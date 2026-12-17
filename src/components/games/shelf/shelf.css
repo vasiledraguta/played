@@ -1,0 +1,292 @@
+.shelf-stage {
+  display: grid;
+}
+
+.shelf-stage > * {
+  grid-area: 1 / 1;
+}
+
+.shelf-loader {
+  display: grid;
+  place-self: center;
+  place-items: center;
+  opacity: 0;
+  animation: shelf-loader-in 300ms ease 400ms forwards;
+  pointer-events: none;
+}
+
+.shelf-room[data-ready] + .shelf-loader {
+  display: none;
+}
+
+.shelf-loader-ring {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--color-muted) 25%, transparent);
+  border-top-color: var(--color-muted);
+  border-radius: 50%;
+  animation: shelf-loader-spin 800ms linear infinite;
+}
+
+@keyframes shelf-loader-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shelf-loader-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.shelf-room {
+  display: flex;
+  justify-content: center;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.shelf-room:not([data-ready]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (scripting: none) {
+  .shelf-room:not([data-ready]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .shelf-room + .shelf-loader {
+    display: none;
+  }
+}
+
+.shelf-furniture {
+  --plank: calc(var(--lip) + var(--face));
+  --room: calc(100vw - 64px - 2 * var(--side));
+  --pitch: calc(var(--spine-h) + var(--head) + var(--plank));
+  --floor: calc(var(--pitch) - var(--plank));
+  --rail: url("/textures/oak-rail.webp");
+  --stile: url("/textures/oak-stile.webp");
+  --back: light-dark(rgb(58 34 12 / 0.5), rgb(0 0 0 / 0.55));
+  --occlusion: light-dark(rgb(30 16 4 / 0.55), rgb(0 0 0 / 0.7));
+  --surface: light-dark(rgb(255 244 222 / 0.32), rgb(255 226 190 / 0.1));
+  --arris: light-dark(rgb(255 248 232 / 0.3), rgb(255 232 205 / 0.22));
+  --edge: light-dark(rgb(40 22 6 / 0.45), rgb(0 0 0 / 0.6));
+  --contact: light-dark(rgb(30 16 4 / 0.4), rgb(0 0 0 / 0.6));
+  --sheen: light-dark(rgb(255 248 235 / 0.14), rgb(255 230 200 / 0.06));
+  --dusk: light-dark(rgb(40 22 6 / 0.14), rgb(0 0 0 / 0.25));
+  --frame-light: linear-gradient(
+    165deg,
+    var(--sheen),
+    transparent 35%,
+    transparent 65%,
+    var(--dusk)
+  );
+  --stiles:
+    var(--stile) left top / 24px 512px repeat-y,
+    var(--stile) right top / 24px 512px repeat-y;
+  --boards: var(--rail) 0 0 / 512px 512px;
+  --plank-shading: linear-gradient(
+      to bottom,
+      transparent var(--floor),
+      var(--contact) var(--floor),
+      var(--surface) calc(var(--floor) + 2px),
+      var(--surface) calc(var(--floor) + var(--lip)),
+      var(--arris) calc(var(--floor) + var(--lip)),
+      var(--arris) calc(var(--floor) + var(--lip) + 1px),
+      rgb(255 255 255 / 0.06) calc(var(--floor) + var(--lip) + 1px),
+      transparent calc(var(--pitch) - 4px),
+      var(--edge) calc(var(--pitch) - 1px)
+    )
+    0 0 / 100% var(--pitch);
+  --back-panel: linear-gradient(
+      to bottom,
+      var(--back) var(--floor),
+      transparent var(--floor)
+    )
+    0 0 / 100% var(--pitch);
+  display: grid;
+  grid-template-columns: max-content;
+  column-gap: var(--side);
+  border: solid transparent;
+  border-width: var(--top) var(--side) var(--base);
+  border-radius: 3px;
+  background: var(--frame-light), var(--stiles), var(--boards);
+  background-origin: border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 26px 34px -24px rgb(0 0 0 / 0.55);
+}
+
+.shelf-bay {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--spine-w));
+  column-gap: var(--gap);
+  row-gap: calc(var(--head) + var(--plank));
+  width: calc(
+    var(--count) * (var(--spine-w) + var(--gap)) - var(--gap) + 2 * var(--inset)
+  );
+  margin: 0;
+  padding: var(--head) var(--inset) var(--plank);
+  list-style: none;
+  background: var(--plank-shading), var(--back-panel);
+}
+
+.shelf-bay::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--plank);
+  z-index: -1;
+  pointer-events: none;
+  box-shadow:
+    inset 0 22px 24px -10px var(--occlusion),
+    inset 18px 0 18px -12px var(--occlusion),
+    inset -18px 0 18px -12px var(--occlusion),
+    inset 0 -10px 14px -10px var(--occlusion);
+}
+
+@media (width < 600px) {
+  .shelf-furniture {
+    grid-template-columns: repeat(auto-fill, var(--spine-w));
+    column-gap: var(--gap);
+    row-gap: calc(var(--head) + var(--plank));
+    width: calc(
+      round(
+          down,
+          var(--room) - 2 * var(--inset) + var(--gap),
+          var(--spine-w) + var(--gap)
+        ) +
+        2 * var(--inset) - var(--gap) + 2 * var(--side)
+    );
+    padding: var(--head) var(--inset) var(--plank);
+    background:
+      var(--plank-shading),
+      linear-gradient(to bottom, var(--occlusion), transparent 28px) 0 0 / 100%
+        var(--pitch),
+      var(--back-panel),
+      var(--frame-light),
+      var(--stiles),
+      var(--boards);
+    background-clip:
+      padding-box, padding-box, padding-box, border-box, border-box, border-box,
+      border-box;
+    background-origin:
+      padding-box, padding-box, padding-box, border-box, border-box, border-box,
+      border-box;
+  }
+
+  .shelf-bay {
+    display: contents;
+  }
+}
+
+.shelf-bay li {
+  display: flex;
+}
+
+[data-game-shelf] .shelf-spine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--spine-w);
+  height: var(--spine-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-block: var(--spine-border) solid #0b0c0e;
+  border-radius: 3px;
+  cursor: pointer;
+  background:
+    var(--logos) calc(var(--i) * var(--spine-w) * -1) bottom /
+      calc(var(--sprite-count) * var(--spine-w)) 100% no-repeat,
+    var(--sprite) calc(var(--i) * var(--spine-w) * -1) bottom /
+      calc(var(--sprite-count) * var(--spine-w)) 100% no-repeat,
+    var(--spine);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.3),
+    1px 0 2px rgb(0 0 0 / 0.25);
+  transition:
+    transform 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+[data-game-shelf] .shelf-spine::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--spine-border)) 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      #3a3c40,
+      #0b0c0e var(--spine-border),
+      transparent var(--spine-border),
+      transparent calc(100% - var(--spine-border)),
+      #0b0c0e calc(100% - var(--spine-border)),
+      #2b2d31
+    ),
+    var(--spine-light);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+[data-game-shelf] .shelf-spine:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+  transform: translateY(-6px);
+}
+
+@media (hover: hover) {
+  [data-game-shelf] .shelf-spine:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 12px -6px rgb(0 0 0 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-game-shelf] .shelf-spine,
+  [data-game-shelf] .shelf-spine:hover,
+  [data-game-shelf] .shelf-spine:focus-visible {
+    transform: none;
+    transition: filter 150ms ease;
+  }
+
+  [data-game-shelf] .shelf-spine:hover,
+  [data-game-shelf] .shelf-spine:focus-visible {
+    filter: brightness(1.2);
+  }
+}
+
+[data-game-shelf] .shelf-spine-title {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: var(--spine-pad) 0;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  font-size: var(--spine-font);
+  font-weight: 600;
+  line-height: var(--spine-w);
+  letter-spacing: calc(1em / var(--spine-tracking));
+  text-shadow:
+    0 0 2px rgb(0 0 0 / 0.7),
+    0 1px 4px rgb(0 0 0 / 0.5);
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-game-shelf] .shelf-spine.lifted-out {
+  visibility: hidden;
+  transition: none;
+}

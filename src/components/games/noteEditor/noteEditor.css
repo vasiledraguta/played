@@ -1,0 +1,47 @@
+[data-note-editor] {
+  --note-scale: 0.34;
+  --note-rule: calc(90px * var(--note-scale));
+  --note-rule-color: rgba(96, 140, 196, 0.42);
+}
+
+[data-note-editor] .note-page {
+  width: calc(1024px * var(--note-scale));
+  padding-block: calc(var(--note-rule) / 2);
+  background: #fbf8ef;
+}
+
+[data-note-editor] .note-margin {
+  left: calc(128px * var(--note-scale));
+  width: 1.5px;
+  background: rgba(214, 84, 84, 0.5);
+}
+
+[data-note-editor] .note-field {
+  display: block;
+  width: 100%;
+  height: calc(12 * var(--note-rule));
+  padding-left: calc(154px * var(--note-scale));
+  padding-right: calc(56px * var(--note-scale));
+  font-family: var(--font-hand);
+  font-size: calc(70px * var(--note-scale));
+  font-weight: 500;
+  line-height: var(--note-rule);
+  letter-spacing: 0;
+  font-feature-settings: normal;
+  white-space: pre;
+  color: rgba(24, 22, 20, 0.88);
+  background:
+    linear-gradient(var(--note-rule-color), var(--note-rule-color)) top / 100%
+      1px no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--note-rule) - 1px),
+      var(--note-rule-color) calc(var(--note-rule) - 1px),
+      var(--note-rule-color) var(--note-rule)
+    );
+  overflow: hidden;
+  resize: none;
+  outline: none;
+  border: 0;
+}
