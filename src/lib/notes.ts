@@ -11,49 +11,68 @@ export interface NoteLayout {
 }
 
 export function wrapNote(source: string): NoteLayout {
-  const out: string[] = [];
-  const fromSource: boolean[] = [];
+  const len = source.length;
+  if (len === 0) {
+    return { text: "", lines: [""], sourceAt: [0], displayAt: [0] };
+  }
+
+  // Fast path: index by UTF-16 code units, stepping 2 for surrogate pairs
+  const codes: number[] = [];
   const displayAt: number[] = [];
+  const sourceAt: number[] = [0];
+  let srcCount = 0;
   let lineStart = 0;
   let lastSpace = -1;
+  let outLen = 0;
 
-  for (const char of source) {
-    if (char !== "\n" && out.length - lineStart >= NOTE_COLS) {
-      if (char === " ") {
-        displayAt.push(out.length);
-        out.push("\n");
-        fromSource.push(true);
-        lineStart = out.length;
+  for (let i = 0; i < len; i++) {
+    let code = source.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < len) {
+      const next = source.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        code = ((code - 0xd800) << 10) + (next - 0xdc00) + 0x10000;
+        i++;
+      }
+    }
+
+    if (code !== 10 && outLen - lineStart >= NOTE_COLS) {
+      if (code === 32) {
+        displayAt.push(outLen);
+        codes.push(10);
+        outLen++;
+        srcCount++;
+        sourceAt.push(srcCount);
+        lineStart = outLen;
         lastSpace = -1;
         continue;
       }
       if (lastSpace >= lineStart) {
-        out[lastSpace] = "\n";
+        codes[lastSpace] = 10;
         lineStart = lastSpace + 1;
       } else {
-        out.push("\n");
-        fromSource.push(false);
-        lineStart = out.length;
+        codes.push(10);
+        outLen++;
+        sourceAt.push(srcCount);
+        lineStart = outLen;
       }
       lastSpace = -1;
     }
-    displayAt.push(out.length);
-    out.push(char);
-    fromSource.push(true);
-    if (char === "\n") {
-      lineStart = out.length;
+
+    displayAt.push(outLen);
+    codes.push(code);
+    outLen++;
+    srcCount++;
+    sourceAt.push(srcCount);
+    if (code === 10) {
+      lineStart = outLen;
       lastSpace = -1;
-    } else if (char === " ") {
-      lastSpace = out.length - 1;
+    } else if (code === 32) {
+      lastSpace = outLen - 1;
     }
   }
-  displayAt.push(out.length);
+  displayAt.push(outLen);
 
-  const sourceAt = [0];
-  for (const counted of fromSource) {
-    sourceAt.push(sourceAt[sourceAt.length - 1] + (counted ? 1 : 0));
-  }
-  const text = out.join("");
+  const text = String.fromCodePoint(...codes);
   return { text, lines: text.split("\n"), sourceAt, displayAt };
 }
 

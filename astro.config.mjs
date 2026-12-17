@@ -4,7 +4,6 @@ import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-import react from "@astrojs/react";
 import noteEditor from "./src/integrations/noteEditor.ts";
 
 // https://astro.build/config
@@ -15,7 +14,7 @@ export default defineConfig({
     enabled: true,
     placement: "bottom-right",
   },
-  integrations: [sitemap(), react(), noteEditor()],
+  integrations: [sitemap(), noteEditor()],
 
   fonts: [
     {

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { loadImage } from "./images";
 
 export interface BackDetails {
@@ -9,24 +8,63 @@ export interface BackDetails {
   shots: HTMLImageElement[];
 }
 
+type RawBack = Omit<BackDetails, "shots"> & { shots?: string[] };
+
+const MAX_CACHED_DETAILS = 16;
+
+const metaPending = new Map<string, Promise<RawBack>>();
 const pending = new Map<string, Promise<BackDetails>>();
-const listeners = new Set<() => void>();
 const loaded = new Map<string, BackDetails>();
+const listeners = new Set<() => void>();
+
+function putLoaded(id: string, details: BackDetails) {
+  loaded.delete(id);
+  loaded.set(id, details);
+  while (loaded.size > MAX_CACHED_DETAILS) {
+    const oldest = loaded.keys().next().value;
+    if (oldest === undefined) break;
+    loaded.delete(oldest);
+    pending.delete(oldest);
+    metaPending.delete(oldest);
+  }
+}
+
+function fetchMeta(id: string): Promise<RawBack> {
+  let req = metaPending.get(id);
+  if (!req) {
+    req = fetch(`/games/${id}.json`)
+      .then((res) => (res.ok ? (res.json() as Promise<RawBack>) : {}))
+      .catch(() => {
+        metaPending.delete(id);
+        return {};
+      });
+    metaPending.set(id, req);
+  }
+  return req;
+}
+
+export function prefetchBack(id: string) {
+  if (!loaded.has(id) && !metaPending.has(id)) {
+    void fetchMeta(id);
+  }
+}
 
 export function loadBack(id: string) {
+  const existing = loadedBack(id);
+  if (existing) return Promise.resolve(existing);
+
   let back = pending.get(id);
   if (!back) {
-    back = fetch(`/games/${id}.json`)
-      .then((res) => (res.ok ? res.json() : {}))
-      .then(async (data: Omit<BackDetails, "shots"> & { shots?: string[] }) => {
+    back = fetchMeta(id)
+      .then(async (data) => {
         const shots = await Promise.all(
           (data.shots ?? []).map((src) => loadImage(src).catch(() => null))
         );
-        const details = {
+        const details: BackDetails = {
           ...data,
-          shots: shots.filter((img) => img !== null),
+          shots: shots.filter((img): img is HTMLImageElement => img !== null),
         };
-        loaded.set(id, details);
+        putLoaded(id, details);
         return details;
       })
       .catch(() => {
@@ -39,31 +77,24 @@ export function loadBack(id: string) {
 }
 
 export function loadedBack(id: string) {
-  return loaded.get(id);
+  const details = loaded.get(id);
+  if (details) {
+    loaded.delete(id);
+    loaded.set(id, details);
+  }
+  return details;
 }
 
 export function setNote(id: string, note: string | undefined) {
   const next = { ...(loaded.get(id) ?? { shots: [] }), note };
-  loaded.set(id, next);
+  putLoaded(id, next);
   pending.set(id, Promise.resolve(next));
   for (const listener of listeners) listener();
 }
 
-export function useBackDetails(id: string | undefined) {
-  const [details, setDetails] = useState(() => id && loadedBack(id));
-  useEffect(() => {
-    if (!id) return setDetails(undefined);
-    let live = true;
-    const sync = () => {
-      if (live) setDetails(loadedBack(id));
-    };
-    sync();
-    listeners.add(sync);
-    void loadBack(id).then((next) => live && setDetails(next));
-    return () => {
-      live = false;
-      listeners.delete(sync);
-    };
-  }, [id]);
-  return details || undefined;
+export function subscribeBack(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }

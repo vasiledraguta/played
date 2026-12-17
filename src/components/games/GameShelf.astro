@@ -1,6 +1,5 @@
 ---
 import type { ShelfGame } from "@/lib/games";
-import GameViewer from "./GameViewer";
 import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
 
 interface Props {
@@ -33,10 +32,38 @@ const shelfVars = Object.entries({
 })
   .map(([name, value]) => `${name}: ${value}`)
   .join("; ");
+
+const shelfPayload = JSON.stringify({
+  sprite: sprite ?? "",
+  logos: logos ?? "",
+  games: games.map((g) => [
+    g.id,
+    g.title,
+    g.hasLogo ? 1 : 0,
+    g.meta,
+    g.cover,
+    g.color,
+    g.tone,
+    g.fit === "contain" ? 1 : 0,
+    g.font,
+  ]),
+}).replace(/</g, "\\u003c");
 ---
 
 {sprite && <link rel="preload" as="image" href={sprite} fetchpriority="high" />}
 {logos && <link rel="preload" as="image" href={logos} fetchpriority="high" />}
+<link
+  rel="preload"
+  as="image"
+  href="/textures/oak-rail.webp"
+  fetchpriority="high"
+/>
+<link
+  rel="preload"
+  as="image"
+  href="/textures/oak-stile.webp"
+  fetchpriority="high"
+/>
 
 <noscript>
   <style is:inline>
@@ -67,7 +94,7 @@ const shelfVars = Object.entries({
                   aria-haspopup="dialog"
                   aria-label={`${game.title}, ${game.meta}`}
                   data-spine
-                  data-game={JSON.stringify(game)}
+                  data-i={game.index}
                 >
                   {!game.hasLogo && (
                     <span class="title" aria-hidden="true">
@@ -88,10 +115,9 @@ const shelfVars = Object.entries({
   </div>
 </div>
 
+<script type="application/json" data-shelf-games set:html={shelfPayload} />
 <dialog class="viewer" data-game-viewer>
-  <div class="viewer-root">
-    <GameViewer client:idle />
-  </div>
+  <div class="viewer-root" data-viewer-root></div>
   <button type="button" class="viewer-close link-item tap" data-viewer-close>
     close
   </button>
@@ -99,12 +125,7 @@ const shelfVars = Object.entries({
 
 <script>
   import type { ShelfGame } from "@/lib/games";
-  import { loadBack } from "@/components/games/backDetails";
-  import {
-    requestClose,
-    showGame,
-    warmViewer,
-  } from "@/components/games/viewerStore";
+  import { prefetchBack } from "@/components/games/backDetails";
 
   const SHELF_KEYS: Record<string, (index: number, last: number) => number> = {
     ArrowRight: (index) => index + 1,
@@ -113,40 +134,49 @@ const shelfVars = Object.entries({
     End: (_, last) => last,
   };
 
-  const warmed = new Set<string>();
+  type CompactTuple = [
+    string,
+    string,
+    number,
+    string,
+    string,
+    string,
+    string,
+    number,
+    number,
+  ];
+  type ShelfPayload = {
+    sprite: string;
+    logos: string;
+    games: CompactTuple[];
+  };
 
-  function warm(cover: string, sprites: string[]) {
-    warmViewer();
-    if (warmed.has(cover)) return;
-    warmed.add(cover);
-    void import("@/components/games/GameBox").then(({ preloadCase }) =>
-      preloadCase(cover, sprites)
-    );
+  let viewerModule: Promise<typeof import("@/components/games/viewer")> | null =
+    null;
+
+  function loadViewer() {
+    viewerModule ??= import("@/components/games/viewer");
+    return viewerModule;
+  }
+
+  function warm(root: HTMLElement, game: ShelfGame) {
+    prefetchBack(game.id);
+    void loadViewer().then((mod) => {
+      mod.ensureViewer(root);
+      mod.preloadCase(
+        game.cover,
+        game.hasLogo ? [game.sprite, game.logos] : [game.sprite]
+      );
+    });
   }
 
   function spineOf(event: Event) {
     return (event.target as Element).closest<HTMLElement>("[data-spine]");
   }
 
-  function gameOf(spine: HTMLElement): ShelfGame {
-    return JSON.parse(spine.dataset.game!);
-  }
-
-  const IMAGE_URL = /url\("?(.*?)"?\)/g;
-
-  function reveal(room: HTMLElement) {
+  function reveal(room: HTMLElement, urls: string[]) {
     if (room.dataset.ready !== undefined) return;
-    const urls = new Set<string>();
-    const sources = [
-      room.querySelector(".furniture"),
-      room.querySelector("[data-spine]"),
-    ];
-    for (const source of sources) {
-      if (!source) continue;
-      const { backgroundImage } = getComputedStyle(source);
-      for (const [, url] of backgroundImage.matchAll(IMAGE_URL)) urls.add(url);
-    }
-    const decoded = [...urls].map((src) => {
+    const decoded = urls.filter(Boolean).map((src) => {
       const image = new Image();
       image.src = src;
       return image.decode();
@@ -158,18 +188,54 @@ const shelfVars = Object.entries({
     });
   }
 
+  function parseGames(): { sprite: string; logos: string; games: ShelfGame[] } {
+    const el = document.querySelector<HTMLScriptElement>("[data-shelf-games]");
+    if (!el?.textContent) return { sprite: "", logos: "", games: [] };
+    const payload = JSON.parse(el.textContent) as ShelfPayload;
+    const { sprite, logos } = payload;
+    const games: ShelfGame[] = payload.games.map((row, index) => ({
+      id: row[0],
+      title: row[1],
+      sprite,
+      logos,
+      index,
+      hasLogo: row[2] === 1,
+      meta: row[3],
+      cover: row[4],
+      color: row[5],
+      tone: row[6],
+      fit: row[7] === 1 ? "contain" : "cover",
+      font: row[8],
+    }));
+    return { sprite, logos, games };
+  }
+
   function initShelf() {
     const room = document.querySelector<HTMLElement>("[data-shelf-room]");
-    if (room) reveal(room);
     const shelf = document.querySelector<HTMLElement>("[data-game-shelf]");
     const dialog =
       document.querySelector<HTMLDialogElement>("[data-game-viewer]");
-    if (!shelf || !dialog) return;
+    const viewerRoot =
+      document.querySelector<HTMLElement>("[data-viewer-root]");
+
+    const { sprite, logos, games } = parseGames();
+    if (room) {
+      reveal(room, [
+        sprite,
+        logos,
+        "/textures/oak-rail.webp",
+        "/textures/oak-stile.webp",
+      ]);
+    }
+    if (!shelf || !dialog || !viewerRoot) return;
 
     const spines = [...shelf.querySelectorAll<HTMLElement>("[data-spine]")];
     let current = spines[0];
     let queued: HTMLElement | undefined;
+    let hoverTimer = 0;
     for (const spine of spines) spine.tabIndex = spine === current ? 0 : -1;
+
+    const gameOf = (spine: HTMLElement) => games[Number(spine.dataset.i)];
 
     const rove = (spine: HTMLElement) => {
       if (current) current.tabIndex = -1;
@@ -177,52 +243,78 @@ const shelfVars = Object.entries({
       current = spine;
     };
 
+    const requestClose = () => {
+      void viewerModule?.then((mod) => mod.closeViewer());
+    };
+
     const open = (spine: HTMLElement) => {
       const game = gameOf(spine);
+      if (!game) return;
+      clearTimeout(hoverTimer);
       rove(spine);
       const { x, y, width, height } = spine.getBoundingClientRect();
       dialog.setAttribute("aria-label", game.title);
       dialog.classList.remove("closing", "ready");
       dialog.showModal();
-      showGame(
-        game,
-        { x, y, width, height },
-        {
-          onShown: () => {
-            spine.classList.add("lifted-out");
-            dialog.classList.add("ready");
-          },
-          onClosing: () => dialog.classList.add("closing"),
-          onClosed: () => {
-            spine.classList.remove("lifted-out");
-            dialog.classList.remove("ready");
-            dialog.close();
-            const next = queued;
-            queued = undefined;
-            if (!next) return;
-            next.focus();
-            open(next);
-          },
-          onStep: (direction) => {
-            const next = spines[spines.indexOf(spine) + direction];
-            if (!next || queued) return;
-            queued = next;
-            requestClose();
-          },
-        }
-      );
+      void loadViewer().then((mod) => {
+        mod.openGame(
+          viewerRoot,
+          game,
+          { x, y, width, height },
+          {
+            onShown: () => {
+              spine.classList.add("lifted-out");
+              dialog.classList.add("ready");
+            },
+            onClosing: () => dialog.classList.add("closing"),
+            onClosed: () => {
+              spine.classList.remove("lifted-out");
+              dialog.classList.remove("ready");
+              dialog.close();
+              const next = queued;
+              queued = undefined;
+              if (!next) return;
+              next.focus();
+              open(next);
+            },
+            onStep: (direction) => {
+              const next = spines[spines.indexOf(spine) + direction];
+              if (!next || queued) return;
+              queued = next;
+              mod.closeViewer();
+            },
+          }
+        );
+      });
     };
 
-    const onWarm = (event: Event) => {
+    const scheduleWarm = (spine: HTMLElement, delay: number) => {
+      clearTimeout(hoverTimer);
+      hoverTimer = window.setTimeout(() => {
+        const game = gameOf(spine);
+        if (game) warm(viewerRoot, game);
+      }, delay);
+    };
+
+    const onPointerOver = (event: Event) => {
+      const spine = spineOf(event);
+      if (spine) scheduleWarm(spine, 120);
+    };
+    const onPointerOut = (event: Event) => {
+      if (spineOf(event)) clearTimeout(hoverTimer);
+    };
+    const onPointerDown = (event: Event) => {
       const spine = spineOf(event);
       if (!spine) return;
-      const { cover, id, sprite, logos } = gameOf(spine);
-      warm(cover, [sprite, logos]);
-      void loadBack(id);
+      clearTimeout(hoverTimer);
+      const game = gameOf(spine);
+      if (game) warm(viewerRoot, game);
     };
     const onFocus = (event: Event) => {
       const spine = spineOf(event);
-      if (spine) rove(spine);
+      if (!spine) return;
+      rove(spine);
+      scheduleWarm(spine, 150);
     };
     const onOpen = (event: Event) => {
       const spine = spineOf(event);
@@ -238,8 +330,9 @@ const shelfVars = Object.entries({
       spines[move(spines.indexOf(spine), spines.length - 1)]?.focus();
     };
 
-    shelf.addEventListener("pointerover", onWarm);
-    shelf.addEventListener("focusin", onWarm);
+    shelf.addEventListener("pointerover", onPointerOver);
+    shelf.addEventListener("pointerout", onPointerOut);
+    shelf.addEventListener("pointerdown", onPointerDown);
     shelf.addEventListener("focusin", onFocus);
     shelf.addEventListener("click", onOpen);
     shelf.addEventListener("keydown", onKey);

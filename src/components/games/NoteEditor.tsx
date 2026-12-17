@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { MAX_NOTE, NOTES_ROUTE, wrapNote } from "@/lib/notes";
-import { setNote, useBackDetails } from "./backDetails";
+import { loadBack, loadedBack, setNote, subscribeBack } from "./backDetails";
 import { HAND, loadHand } from "./fonts";
 import {
   NOTE_COLS,
@@ -85,7 +85,22 @@ function commonSuffix(a: string, b: string, prefix: number) {
 
 export default function NoteEditor({ id }: { id: string }) {
   use(loadHand());
-  const note = useBackDetails(id)?.note ?? "";
+  const [note, setCurrentNote] = useState(() => loadedBack(id)?.note ?? "");
+  useEffect(() => {
+    let live = true;
+    const sync = () => {
+      if (live) setCurrentNote(loadedBack(id)?.note ?? "");
+    };
+    sync();
+    const unsub = subscribeBack(sync);
+    void loadBack(id).then((next) => {
+      if (live) setCurrentNote(next.note ?? "");
+    });
+    return () => {
+      live = false;
+      unsub();
+    };
+  }, [id]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [cursor, setCursor] = useState(0);

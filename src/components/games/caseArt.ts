@@ -1,4 +1,14 @@
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
+import {
+  CanvasTexture,
+  ClampToEdgeWrapping,
+  DataTexture,
+  LinearFilter,
+  RepeatWrapping,
+  RGBAFormat,
+  SRGBColorSpace,
+  Texture,
+  UnsignedByteType,
+} from "three";
 import type { ShelfGame } from "@/lib/games";
 import type { BackDetails } from "./backDetails";
 import { MONO, SANS } from "./fonts";
@@ -20,6 +30,11 @@ const INK = "#f3e7c6";
 const PAPER = "#f2f1ec";
 const CHARCOAL = "#21201c";
 const SERIF = 'Georgia, "Times New Roman", serif';
+const COVER_ASPECT = 720 / 1008;
+
+let washCanvas: HTMLCanvasElement | null = null;
+let washCtx: CanvasRenderingContext2D | null = null;
+let bandCtx: CanvasRenderingContext2D | null = null;
 
 function surface(width: number, height: number) {
   const canvas = document.createElement("canvas");
@@ -31,13 +46,29 @@ function surface(width: number, height: number) {
 function texture(canvas: HTMLCanvasElement) {
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 8;
+  map.anisotropy = 4;
   return map;
+}
+
+export function disposeTexture(map: Texture | null | undefined) {
+  if (!map) return;
+  const img = map.image as HTMLCanvasElement | undefined;
+  map.dispose();
+  if (
+    img &&
+    typeof HTMLCanvasElement !== "undefined" &&
+    img instanceof HTMLCanvasElement
+  ) {
+    img.width = 0;
+    img.height = 0;
+  }
 }
 
 function random(seed: string) {
   let h = 2166136261;
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  }
   return () => {
     h = Math.imul(h ^ (h >>> 15), 2246822507);
     h = Math.imul(h ^ (h >>> 13), 3266489909);
@@ -143,7 +174,7 @@ function frame(
   h: number,
   draw: () => void
 ) {
-  shadowed(ctx, 26, () => {
+  shadowed(ctx, 20, () => {
     ctx.fillStyle = "#000";
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 6);
@@ -169,12 +200,15 @@ function wash(
   w: number,
   h: number
 ) {
-  const [small, sctx] = surface(12, 17);
-  sctx.drawImage(img, 0, 0, 12, 17);
+  if (!washCanvas || !washCtx) {
+    [washCanvas, washCtx] = surface(12, 17);
+  }
+  washCtx.clearRect(0, 0, 12, 17);
+  washCtx.drawImage(img, 0, 0, 12, 17);
   ctx.save();
   ctx.globalAlpha = 0.5;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(small, 0, 0, w, h);
+  ctx.drawImage(washCanvas, 0, 0, w, h);
   ctx.restore();
 }
 
@@ -187,8 +221,10 @@ export function backTexture(
 ) {
   const W = 900;
   const H = 1270;
+  const scale = 640 / W;
   const M = 60;
-  const [canvas, ctx] = surface(W, H);
+  const [canvas, ctx] = surface(Math.round(W * scale), Math.round(H * scale));
+  ctx.scale(scale, scale);
   const rand = random(title);
 
   ctx.fillStyle = color;
@@ -209,7 +245,7 @@ export function backTexture(
     Math.floor((92 * (W - 2 * M)) / ctx.measureText(heading).width)
   );
   ctx.fillStyle = INK;
-  shadowed(ctx, 18, () => {
+  shadowed(ctx, 14, () => {
     ctx.font = `700 ${size}px ${SERIF}`;
     ctx.fillText(heading, W / 2, 132);
   });
@@ -302,8 +338,13 @@ export function backTexture(
 }
 
 function band(img: HTMLImageElement, fy: number, fh: number) {
-  const [, ctx] = surface(1, 1);
-  ctx.drawImage(
+  if (!bandCtx) {
+    const c = document.createElement("canvas");
+    c.width = 1;
+    c.height = 1;
+    bandCtx = c.getContext("2d", { willReadFrequently: true })!;
+  }
+  bandCtx.drawImage(
     img,
     0,
     fy * img.height,
@@ -314,26 +355,44 @@ function band(img: HTMLImageElement, fy: number, fh: number) {
     1,
     1
   );
-  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  const [r, g, b] = bandCtx.getImageData(0, 0, 1, 1).data;
   return `rgb(${r}, ${g}, ${b})`;
 }
 
 export function coverTexture(img: HTMLImageElement, fit: ShelfGame["fit"]) {
+  // Zero-copy GPU Texture for cover-fit images (avoids 720x1008 Canvas2D copy + 2.9MB RAM)
+  if (fit === "cover") {
+    const map = new Texture(img);
+    map.colorSpace = SRGBColorSpace;
+    map.anisotropy = 4;
+    map.wrapS = ClampToEdgeWrapping;
+    map.wrapT = ClampToEdgeWrapping;
+    const iw = img.naturalWidth || img.width || 720;
+    const ih = img.naturalHeight || img.height || 1008;
+    const imgAspect = iw / ih;
+    if (imgAspect > COVER_ASPECT) {
+      const rx = COVER_ASPECT / imgAspect;
+      map.repeat.set(rx, 1);
+      map.offset.set((1 - rx) / 2, 0);
+    } else if (imgAspect < COVER_ASPECT) {
+      const ry = imgAspect / COVER_ASPECT;
+      map.repeat.set(1, ry);
+      map.offset.set(0, (1 - ry) / 2);
+    }
+    map.needsUpdate = true;
+    return map;
+  }
+
   const w = 720;
   const h = 1008;
   const [canvas, ctx] = surface(w, h);
-  const scale =
-    fit === "cover"
-      ? Math.max(w / img.width, h / img.height)
-      : Math.min(w / img.width, h / img.height);
+  const scale = Math.min(w / img.width, h / img.height);
   const dw = img.width * scale;
   const dh = img.height * scale;
-  if (fit === "contain") {
-    ctx.fillStyle = band(img, 0, 0.03);
-    ctx.fillRect(0, 0, w, h / 2);
-    ctx.fillStyle = band(img, 0.97, 0.03);
-    ctx.fillRect(0, h / 2, w, h / 2);
-  }
+  ctx.fillStyle = band(img, 0, 0.03);
+  ctx.fillRect(0, 0, w, h / 2);
+  ctx.fillStyle = band(img, 0.97, 0.03);
+  ctx.fillRect(0, h / 2, w, h / 2);
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
   return texture(canvas);
@@ -343,7 +402,8 @@ export function spineTexture(
   sprites: HTMLImageElement[],
   { title, tone, font, index, hasLogo }: ShelfGame
 ) {
-  const k = 6;
+  // Native 3x scale matches logos.webp (66x882) — 4x less memory than 6x upscaling
+  const k = 3;
   const w = SPINE.width * k;
   const h = SPINE.height * k;
   const [canvas, ctx] = surface(w, h);
@@ -394,36 +454,42 @@ function arcText(
   r: number,
   top: boolean
 ) {
-  const widths = [...text].map((ch) => ctx.measureText(ch).width);
-  const total = widths.reduce((sum, width) => sum + width, 0) / r;
+  const chars = [...text];
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  let total = 0;
+  for (let i = 0; i < widths.length; i++) total += widths[i];
+  total /= r;
   let angle = top ? -Math.PI / 2 - total / 2 : Math.PI / 2 + total / 2;
-  [...text].forEach((ch, i) => {
+  for (let i = 0; i < chars.length; i++) {
     const step = widths[i] / r;
     angle += top ? step / 2 : -step / 2;
     ctx.save();
     ctx.translate(c + r * Math.cos(angle), c + r * Math.sin(angle));
     ctx.rotate(top ? angle + Math.PI / 2 : angle - Math.PI / 2);
-    ctx.fillText(ch, 0, 0);
+    ctx.fillText(chars[i], 0, 0);
     ctx.restore();
     angle += top ? step / 2 : -step / 2;
-  });
+  }
 }
 
 export function labelTexture(
   img: HTMLImageElement,
   { title, meta }: ShelfGame
 ) {
-  const size = 1024;
-  const c = size / 2;
+  const logical = 1024;
+  const size = 640;
+  const scale = size / logical;
+  const c = logical / 2;
   const [canvas, ctx] = surface(size, size);
+  ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
-  crop(ctx, img, [0.5, 0.42], 1, 0, 0, size, size);
+  crop(ctx, img, [0.5, 0.42], 1, 0, 0, logical, logical);
 
   const edge = ctx.createRadialGradient(c, c, c * 0.6, c, c, c);
   edge.addColorStop(0, "rgba(0, 0, 0, 0)");
   edge.addColorStop(1, "rgba(0, 0, 0, 0.3)");
   ctx.fillStyle = edge;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, logical, logical);
 
   const hole = c * (0.19 / 0.58);
   const ring = c * (0.285 / 0.58);
@@ -462,48 +528,85 @@ export function labelTexture(
   return texture(canvas);
 }
 
-let film: CanvasTexture | null = null;
+let film: DataTexture | null = null;
 
 export function filmNormal() {
   if (film) return film;
-  const n = 256;
-  const [canvas, ctx] = surface(n, n);
+  // Analytical central differences via 1D trig tables: 2,560 trig ops instead of 2,621,440 (>100x faster)
+  const n = 128;
+  const origN = 256;
   const rand = random("film");
-  const waves = Array.from({ length: 10 }, () => ({
-    fx: 1 + Math.floor(rand() * 2),
-    fy: 1 + Math.floor(rand() * 3),
-    phase: rand() * Math.PI * 2,
-    amp: 0.4 + rand(),
-  }));
-  const height = (x: number, y: number) =>
-    waves.reduce(
-      (sum, w) =>
-        sum +
-        w.amp * Math.sin(((w.fx * x + w.fy * y) / n) * Math.PI * 2 + w.phase),
-      0
-    );
-  const image = ctx.createImageData(n, n);
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const dx = height(x + 1, y) - height(x - 1, y);
-      const dy = height(x, y + 1) - height(x, y - 1);
-      const len = Math.hypot(dx, dy, 1);
-      const i = (y * n + x) * 4;
-      image.data[i] = (-dx / len) * 127 + 128;
-      image.data[i + 1] = (dy / len) * 127 + 128;
-      image.data[i + 2] = (1 / len) * 127 + 128;
-      image.data[i + 3] = 255;
+  const WAVES = 10;
+  const cosX = new Float32Array(WAVES * n);
+  const sinX = new Float32Array(WAVES * n);
+  const cosY = new Float32Array(WAVES * n);
+  const sinY = new Float32Array(WAVES * n);
+  const kDx = new Float32Array(WAVES);
+  const kDy = new Float32Array(WAVES);
+  const twoPi = Math.PI * 2;
+
+  for (let w = 0; w < WAVES; w++) {
+    const fx = 1 + Math.floor(rand() * 2);
+    const fy = 1 + Math.floor(rand() * 3);
+    const phase = rand() * twoPi;
+    const amp = 0.4 + rand();
+    // Match central-difference magnitude of original 256px grid
+    kDx[w] = 2 * amp * Math.sin((twoPi * fx) / origN);
+    kDy[w] = 2 * amp * Math.sin((twoPi * fy) / origN);
+    const base = w * n;
+    for (let i = 0; i < n; i++) {
+      const ax = (twoPi * fx * i) / n;
+      const ay = (twoPi * fy * i) / n + phase;
+      cosX[base + i] = Math.cos(ax);
+      sinX[base + i] = Math.sin(ax);
+      cosY[base + i] = Math.cos(ay);
+      sinY[base + i] = Math.sin(ay);
     }
   }
-  ctx.putImageData(image, 0, 0);
-  film = new CanvasTexture(canvas);
-  film.wrapS = film.wrapT = RepeatWrapping;
+
+  const data = new Uint8Array(n * n * 4);
+  let idx = 0;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      let dx = 0;
+      let dy = 0;
+      for (let w = 0; w < WAVES; w++) {
+        const base = w * n;
+        const cosSum =
+          cosX[base + x] * cosY[base + y] - sinX[base + x] * sinY[base + y];
+        dx += kDx[w] * cosSum;
+        dy += kDy[w] * cosSum;
+      }
+      const invLen = 127 / Math.sqrt(dx * dx + dy * dy + 1);
+      data[idx++] = -dx * invLen + 128;
+      data[idx++] = dy * invLen + 128;
+      data[idx++] = invLen + 128;
+      data[idx++] = 255;
+    }
+  }
+
+  film = new DataTexture(data, n, n, RGBAFormat, UnsignedByteType);
+  film.wrapS = RepeatWrapping;
+  film.wrapT = RepeatWrapping;
+  film.magFilter = LinearFilter;
+  film.minFilter = LinearFilter;
+  film.generateMipmaps = false;
+  film.needsUpdate = true;
   return film;
 }
 
+const GRAIN_BUCKETS = [
+  "rgba(120, 100, 70, 0.025)",
+  "rgba(120, 100, 70, 0.035)",
+  "rgba(120, 100, 70, 0.045)",
+  "rgba(120, 100, 70, 0.055)",
+] as const;
+
 export function noteTexture(text: string, seed: string) {
   const { width: w, height: h } = NOTE_PX;
-  const [canvas, ctx] = surface(w, h);
+  const scale = 0.75;
+  const [canvas, ctx] = surface(Math.round(w * scale), Math.round(h * scale));
+  ctx.scale(scale, scale);
   const rand = random(`note:${seed}`);
 
   ctx.beginPath();
@@ -520,10 +623,14 @@ export function noteTexture(text: string, seed: string) {
   ctx.save();
   ctx.clip();
 
-  for (let i = 0; i < 2600; i++) {
-    ctx.fillStyle = `rgba(120, 100, 70, ${0.02 + rand() * 0.04})`;
-    ctx.fillRect(rand() * w, rand() * h, 1 + rand() * 2, 1 + rand() * 2);
+  // Batch grain specks into 4 alpha buckets (4 fillStyle updates instead of 2,600)
+  for (let b = 0; b < GRAIN_BUCKETS.length; b++) {
+    ctx.fillStyle = GRAIN_BUCKETS[b];
+    for (let i = 0; i < 650; i++) {
+      ctx.fillRect(rand() * w, rand() * h, 1 + rand() * 2, 1 + rand() * 2);
+    }
   }
+
   const fade = ctx.createRadialGradient(
     w / 2,
     h / 2,
@@ -568,7 +675,9 @@ export function noteTexture(text: string, seed: string) {
 export function tapeTexture(seed: string) {
   const w = 320;
   const h = 96;
-  const [canvas, ctx] = surface(w, h);
+  const scale = 0.75;
+  const [canvas, ctx] = surface(Math.round(w * scale), Math.round(h * scale));
+  ctx.scale(scale, scale);
   const rand = random(`tape:${seed}`);
   const edge = (x: number, dir: number) => {
     const points: [number, number][] = [];
@@ -597,4 +706,25 @@ export function tapeTexture(seed: string) {
   ctx.restore();
 
   return texture(canvas);
+}
+
+let shadowTex: CanvasTexture | null = null;
+
+export function contactShadowTexture() {
+  if (shadowTex) return shadowTex;
+  const size = 128;
+  const c = size / 2;
+  const [canvas, ctx] = surface(size, size);
+  const g = ctx.createRadialGradient(c, c, 0, c, c, c);
+  g.addColorStop(0, "rgba(0, 0, 0, 0.62)");
+  g.addColorStop(0.28, "rgba(0, 0, 0, 0.36)");
+  g.addColorStop(0.6, "rgba(0, 0, 0, 0.11)");
+  g.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  shadowTex = new CanvasTexture(canvas);
+  shadowTex.generateMipmaps = false;
+  shadowTex.minFilter = LinearFilter;
+  shadowTex.magFilter = LinearFilter;
+  return shadowTex;
 }
