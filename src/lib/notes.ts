@@ -12,8 +12,9 @@ export interface NoteLayout {
 
 export function wrapNote(source: string): NoteLayout {
   const out: string[] = [];
-  const fromSource: boolean[] = [];
   const displayAt: number[] = [];
+  const sourceAt: number[] = [0];
+  let sourceIndex = 0;
   let lineStart = 0;
   let lastSpace = -1;
 
@@ -22,7 +23,8 @@ export function wrapNote(source: string): NoteLayout {
       if (char === " ") {
         displayAt.push(out.length);
         out.push("\n");
-        fromSource.push(true);
+        sourceIndex++;
+        sourceAt.push(sourceIndex);
         lineStart = out.length;
         lastSpace = -1;
         continue;
@@ -32,14 +34,16 @@ export function wrapNote(source: string): NoteLayout {
         lineStart = lastSpace + 1;
       } else {
         out.push("\n");
-        fromSource.push(false);
+        sourceAt.push(sourceIndex);
         lineStart = out.length;
       }
       lastSpace = -1;
     }
+
     displayAt.push(out.length);
     out.push(char);
-    fromSource.push(true);
+    sourceIndex++;
+    sourceAt.push(sourceIndex);
     if (char === "\n") {
       lineStart = out.length;
       lastSpace = -1;
@@ -49,10 +53,6 @@ export function wrapNote(source: string): NoteLayout {
   }
   displayAt.push(out.length);
 
-  const sourceAt = [0];
-  for (const counted of fromSource) {
-    sourceAt.push(sourceAt[sourceAt.length - 1] + (counted ? 1 : 0));
-  }
   const text = out.join("");
   return { text, lines: text.split("\n"), sourceAt, displayAt };
 }

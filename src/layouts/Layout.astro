@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
 import { Font } from "astro:assets";
-import { ClientRouter } from "astro:transitions";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 
 interface Props {
@@ -50,7 +49,6 @@ const jsonLd = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- SEO -->
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Vasile Draguța" />
@@ -60,7 +58,6 @@ const jsonLd = {
       type="application/ld+json"
       set:html={JSON.stringify(jsonLd)}
     />
-    <!-- Theme Color -->
     <meta
       name="theme-color"
       content="#fdfdfc"
@@ -72,14 +69,12 @@ const jsonLd = {
       media="(prefers-color-scheme: dark)"
     />
 
-    <!-- Robots -->
     <meta name="robots" content="index, follow" />
     <meta
       name="googlebot"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -91,7 +86,6 @@ const jsonLd = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
 
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@vasiledraguta" />
     <meta name="twitter:creator" content="@vasiledraguta" />
@@ -100,18 +94,16 @@ const jsonLd = {
     <meta name="twitter:image" content={absoluteImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
 
-    <!-- Favicon -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Fonts -->
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-jetbrains-mono" />
     <Font cssVariable="--font-hand" />
 
-    <ClientRouter />
+    <slot name="head" />
   </head>
   <body>
     <div

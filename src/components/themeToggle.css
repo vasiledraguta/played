@@ -1,0 +1,45 @@
+.theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  margin: calc(var(--spacing) * -2);
+  border-radius: calc(var(--spacing) * 2);
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--color-foreground);
+}
+
+.theme-toggle:active {
+  scale: 0.94;
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  transition-property: opacity, scale, rotate, filter;
+  transition-duration: 0.2s;
+  transition-timing-function: var(--ease-out);
+}
+
+.theme-toggle .theme-sun {
+  opacity: var(--dark);
+  scale: calc(1 - (1 - var(--dark)) / 2);
+  rotate: calc((1 - var(--dark)) * -90deg);
+  filter: blur(calc((1 - var(--dark)) * 2px));
+}
+
+.theme-toggle .theme-moon {
+  opacity: calc(1 - var(--dark));
+  scale: calc(1 - var(--dark) / 2);
+  rotate: calc(var(--dark) * 90deg);
+  filter: blur(calc(var(--dark) * 2px));
+}

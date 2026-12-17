@@ -1,69 +1,46 @@
-import { useEffect, useState } from "react";
-import { loadImage } from "./images";
-
 export interface BackDetails {
   blurb?: string;
   note?: string;
   developer?: string;
   publisher?: string;
-  shots: HTMLImageElement[];
+  shots?: string[];
 }
 
-const pending = new Map<string, Promise<BackDetails>>();
-const listeners = new Set<() => void>();
-const loaded = new Map<string, BackDetails>();
+type BackListener = (id: string, note: string | undefined) => void;
 
-export function loadBack(id: string) {
-  let back = pending.get(id);
-  if (!back) {
-    back = fetch(`/games/${id}.json`)
-      .then((res) => (res.ok ? res.json() : {}))
-      .then(async (data: Omit<BackDetails, "shots"> & { shots?: string[] }) => {
-        const shots = await Promise.all(
-          (data.shots ?? []).map((src) => loadImage(src).catch(() => null))
-        );
-        const details = {
-          ...data,
-          shots: shots.filter((img) => img !== null),
-        };
-        loaded.set(id, details);
-        return details;
-      })
+const cache = new Map<string, Promise<BackDetails>>();
+const listeners = import.meta.env.DEV ? new Set<BackListener>() : null;
+
+export function loadBack(id: string): Promise<BackDetails> {
+  let req = cache.get(id);
+  if (!req) {
+    req = fetch(`/games/${id}.json`)
+      .then((res) => (res.ok ? (res.json() as Promise<BackDetails>) : {}))
       .catch(() => {
-        pending.delete(id);
-        return { shots: [] };
+        cache.delete(id);
+        return {};
       });
-    pending.set(id, back);
+    cache.set(id, req);
   }
-  return back;
-}
-
-export function loadedBack(id: string) {
-  return loaded.get(id);
+  return req;
 }
 
 export function setNote(id: string, note: string | undefined) {
-  const next = { ...(loaded.get(id) ?? { shots: [] }), note };
-  loaded.set(id, next);
-  pending.set(id, Promise.resolve(next));
-  for (const listener of listeners) listener();
+  if (!import.meta.env.DEV) return;
+  const existing = cache.get(id);
+  cache.set(
+    id,
+    existing
+      ? existing.then((data) => ({ ...data, note }))
+      : Promise.resolve({ note })
+  );
+  for (const listener of listeners!) listener(id, note);
 }
 
-export function useBackDetails(id: string | undefined) {
-  const [details, setDetails] = useState(() => id && loadedBack(id));
-  useEffect(() => {
-    if (!id) return setDetails(undefined);
-    let live = true;
-    const sync = () => {
-      if (live) setDetails(loadedBack(id));
-    };
-    sync();
-    listeners.add(sync);
-    void loadBack(id).then((next) => live && setDetails(next));
-    return () => {
-      live = false;
-      listeners.delete(sync);
-    };
-  }, [id]);
-  return details || undefined;
+export function subscribeBack(listener: BackListener) {
+  if (!import.meta.env.DEV) return () => {};
+  listeners!.add(listener);
+  return () => {
+    listeners!.delete(listener);
+  };
 }

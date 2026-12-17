@@ -1,5 +1,8 @@
 const pending = new Map<string, Promise<HTMLImageElement>>();
-const loaded = new Map<string, HTMLImageElement>();
+
+function isSprite(src: string) {
+  return src.startsWith("/spines.webp") || src.startsWith("/logos.webp");
+}
 
 export function loadImage(src: string) {
   let image = pending.get(src);
@@ -7,16 +10,17 @@ export function loadImage(src: string) {
     const img = new Image();
     img.decoding = "async";
     img.src = src;
-    image = img.decode().then(() => {
-      loaded.set(src, img);
-      return img;
-    });
-    image.catch(() => pending.delete(src));
+    image = img.decode().then(
+      () => {
+        if (!isSprite(src)) pending.delete(src);
+        return img;
+      },
+      (error) => {
+        pending.delete(src);
+        throw error;
+      }
+    );
     pending.set(src, image);
   }
   return image;
-}
-
-export function loadedImage(src: string) {
-  return loaded.get(src);
 }

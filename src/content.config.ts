@@ -8,8 +8,6 @@ const games = defineCollection({
     title: z.string(),
     year: z.number().int(),
     cover: z.url(),
-    fit: z.enum(["cover", "contain"]).optional(),
-    spineFocus: z.number().min(0).max(1).optional(),
     logo: z.url().optional(),
     art: z.string().optional(),
     logoArt: z.string().optional(),

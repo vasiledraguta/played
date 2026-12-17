@@ -1,0 +1,54 @@
+---
+import "./noteEditor/noteEditor.css";
+import { NOTE_COLS, NOTE_ROWS } from "./notePage";
+---
+
+<div
+  class="absolute inset-x-0 bottom-6 z-10 flex justify-center px-4"
+  data-note-editor
+  hidden
+>
+  <button type="button" class="link-item tap text-muted" data-note-open>
+    add note
+  </button>
+  <form
+    class="flex flex-col gap-2 rounded-md border border-muted/25 bg-background p-3 shadow-lg"
+    data-note-form
+    hidden
+  >
+    <div class="note-page relative rounded-sm shadow-sm">
+      <div class="note-margin absolute inset-y-0"></div>
+      <textarea
+        class="note-field relative placeholder:text-black/30"
+        rows={NOTE_ROWS}
+        wrap="off"
+        spellcheck="false"
+        aria-label={`note, ${NOTE_ROWS} rows of ${NOTE_COLS} characters`}
+        aria-describedby="note-rows"
+        placeholder="a few lines about this game"
+        data-note-field
+      ></textarea>
+    </div>
+    <div class="flex items-center gap-4 text-muted">
+      <button type="submit" class="link-item tap" data-note-save>
+        save
+      </button>
+      <button type="button" class="link-item tap" data-note-remove hidden>
+        remove
+      </button>
+      <button type="button" class="link-item tap" data-note-cancel>
+        cancel
+      </button>
+      <span
+        id="note-rows"
+        class="ml-auto text-xs tabular-nums"
+        role="status"
+        data-note-status
+      ></span>
+    </div>
+  </form>
+</div>
+
+<script>
+  import "@/components/games/noteEditor/init";
+</script>

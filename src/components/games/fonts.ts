@@ -11,22 +11,13 @@ export const MONO = family("--font-jetbrains-mono", "ui-monospace, monospace");
 export const HAND = family("--font-hand", "cursive");
 
 let fonts: Promise<unknown> | null = null;
-let loaded = false;
 
 export function loadFonts() {
   fonts ??= Promise.all([
     document.fonts.load(`600 13px ${SANS}`),
     document.fonts.load(`500 8px ${MONO}`),
-  ])
-    .catch(() => null)
-    .finally(() => {
-      loaded = true;
-    });
+  ]).catch(() => null);
   return fonts;
-}
-
-export function fontsLoaded() {
-  return loaded;
 }
 
 let hand: Promise<unknown> | null = null;
