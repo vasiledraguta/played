@@ -29,7 +29,7 @@ function hexToRgb(hex: string): RGB {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-export function parseRgb(color: string): RGB | null {
+function parseRgb(color: string): RGB | null {
   const parts = color.match(/\d+(\.\d+)?/g);
   if (!parts || parts.length < 3) return null;
   return [Number(parts[0]), Number(parts[1]), Number(parts[2])];
@@ -71,7 +71,7 @@ const SPOT_INKS = (Object.keys(INKS) as InkName[])
   .filter((name) => name !== "black")
   .map((name) => ({ name, lch: oklch(hexToRgb(INKS[name])) }));
 
-export function nearestInk(rgb: RGB): InkName {
+function nearestInk(rgb: RGB): InkName {
   if (hslSaturation(rgb) < GREY_SATURATION) return "black";
   const { L, C, h } = oklch(rgb);
   let best: InkName = "black";
