@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { SPINE_ART } from "@/components/games/spine";
+import { clearGlow, saturation } from "../logoPixels";
 import { LOGO_HEIGHT, LOGO_WIDTH } from "./dimensions";
 
 const STEAM_APP = /\/steam\/apps\/(\d+)\//;
@@ -44,6 +45,18 @@ function measureLogoTone(data: Buffer) {
   return { weight, light, chroma };
 }
 
+const NEUTRAL = 0.25;
+const LIGHT_TINT = 242;
+
+function tintNeutral(data: Buffer) {
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] === 0 || saturation(data, i) >= NEUTRAL) continue;
+    data[i] = LIGHT_TINT;
+    data[i + 1] = Math.round(LIGHT_TINT * 0.97);
+    data[i + 2] = Math.round(LIGHT_TINT * 0.91);
+  }
+}
+
 function tintMask(alpha: Buffer, width: number, height: number, tint: number) {
   return sharp({
     create: {
@@ -71,18 +84,21 @@ export async function renderLogoCell(source: Buffer) {
   const { data, info } = await sharp(logo)
     .raw()
     .toBuffer({ resolveWithObject: true });
+  const cleared = clearGlow(data);
   const { weight, light, chroma } = measureLogoTone(data);
   let dark = weight > 0 && light / weight < 0.32;
+  const washed = dark && chroma / weight < 0.2;
 
-  if (dark && chroma / weight < 0.2) {
-    const mask = await sharp(logo)
-      .extractChannel("alpha")
-      .png({ compressionLevel: 0 })
-      .toBuffer();
-    logo = await tintMask(mask, info.width, info.height, 242)
-      .png({ compressionLevel: 0 })
-      .toBuffer();
+  if (washed) {
+    tintNeutral(data);
     dark = false;
+  }
+  if (cleared || washed) {
+    logo = await sharp(data, {
+      raw: { width: info.width, height: info.height, channels: 4 },
+    })
+      .png({ compressionLevel: 0 })
+      .toBuffer();
   }
 
   const alpha = await sharp(logo)
