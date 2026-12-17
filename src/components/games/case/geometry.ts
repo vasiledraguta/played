@@ -2,13 +2,16 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  CircleGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   PlaneGeometry,
   RingGeometry,
   Shape,
+  SphereGeometry,
   TorusGeometry,
 } from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { NOTE_PAGE } from "../notePage";
 import {
   BEVEL_SIZE,
@@ -16,12 +19,19 @@ import {
   CASE_HEIGHT,
   CASE_WIDTH,
   CORNER_RADIUS,
+  DISC_HOLE_RADIUS,
+  DISC_HUB_RADIUS,
+  DISC_LABEL_RADIUS,
+  DISC_RADIUS,
+  DISC_THICKNESS,
   SLEEVE_INSET,
+  TAU,
   WALL_THICKNESS,
 } from "./constants";
 
 export interface CaseGeometries {
   basePlastic: BufferGeometry;
+  trayMatte: BufferGeometry;
   lidPlastic: BufferGeometry;
   sleeve: PlaneGeometry;
   spine: PlaneGeometry;
@@ -29,8 +39,8 @@ export interface CaseGeometries {
   bookletFront: PlaneGeometry;
   discMetal: BufferGeometry;
   discLabel: RingGeometry;
-  discMirror: RingGeometry;
   discClear: BufferGeometry;
+  discHubPrint: RingGeometry;
   page: PlaneGeometry;
   tapes: BufferGeometry;
   shadowPlane: PlaneGeometry;
@@ -106,6 +116,97 @@ function mergeGeometries(
   return merged;
 }
 
+const PETALS = 12;
+
+function spindle(floor: number) {
+  const parts: BufferGeometry[] = [];
+  const discBottom = floor + 0.024;
+
+  const lip = new TorusGeometry(0.627, 0.005, 10, 128);
+  lip.translate(0, 0, floor);
+  parts.push(lip);
+
+  const boss = new CylinderGeometry(0.135, 0.15, 0.024, 64);
+  boss.rotateX(Math.PI / 2);
+  boss.translate(0, 0, floor + 0.012);
+  parts.push(boss);
+
+  for (let i = 0; i < PETALS; i++) {
+    const angle = (i / PETALS) * TAU;
+    const petal = new RoundedBoxGeometry(0.056, 0.02, 0.006, 2, 0.0025);
+    petal.rotateY(0.18);
+    petal.translate(0.05, 0, discBottom + 0.011);
+    petal.rotateZ(angle);
+    const tooth = new RoundedBoxGeometry(0.01, 0.018, 0.012, 2, 0.003);
+    tooth.translate(0.0765, 0, discBottom + 0.014);
+    tooth.rotateZ(angle);
+    parts.push(petal, tooth);
+  }
+
+  const button = new CylinderGeometry(0.028, 0.03, 0.045, 32);
+  button.rotateX(Math.PI / 2);
+  button.translate(0, 0, floor + 0.0225);
+  const dome = new SphereGeometry(0.028, 24, 8, 0, TAU, 0, Math.PI / 2);
+  dome.rotateX(Math.PI / 2);
+  dome.scale(1, 1, 0.25);
+  dome.translate(0, 0, floor + 0.045);
+  parts.push(button, dome);
+
+  return parts;
+}
+
+function trayRecesses(floor: number) {
+  const groove = new RingGeometry(0.604, 0.618, 128);
+  groove.translate(0, 0, floor + 0.0005);
+  const bossTop = new RingGeometry(0.083, 0.135, 64);
+  bossTop.translate(0, 0, floor + 0.0242);
+  const well = new CircleGeometry(0.083, 48);
+  well.translate(0, 0, floor + 0.024);
+  const notches = ([-1, 1] as const).map((side) => {
+    const notch = new CircleGeometry(
+      0.06,
+      24,
+      side > 0 ? -Math.PI / 2 : Math.PI / 2,
+      Math.PI
+    );
+    notch.translate(side * 0.6, 0, floor + 0.0007);
+    return notch;
+  });
+  return mergeGeometries([groove, bossTop, well, ...notches]);
+}
+
+function discParts() {
+  const edge = new CylinderGeometry(
+    DISC_RADIUS,
+    DISC_RADIUS,
+    DISC_THICKNESS,
+    128,
+    1,
+    true
+  );
+  edge.rotateX(Math.PI / 2);
+  const bevel = new RingGeometry(DISC_LABEL_RADIUS, DISC_RADIUS, 128);
+  bevel.translate(0, 0, DISC_THICKNESS / 2 - 0.0002);
+  const discMetal = mergeGeometries([edge, bevel]);
+
+  const hub = new RingGeometry(DISC_HOLE_RADIUS, DISC_HUB_RADIUS, 96);
+  hub.translate(0, 0, DISC_THICKNESS / 2);
+  const stack = new TorusGeometry(0.152, 0.0032, 8, 96);
+  stack.translate(0, 0, DISC_THICKNESS / 2);
+  const hole = new CylinderGeometry(
+    DISC_HOLE_RADIUS,
+    DISC_HOLE_RADIUS,
+    DISC_THICKNESS,
+    48,
+    1,
+    true
+  );
+  hole.rotateX(Math.PI / 2);
+  const discClear = mergeGeometries([hub, stack, hole]);
+
+  return { discMetal, discClear };
+}
+
 let cachedGeometries: CaseGeometries | null = null;
 
 export function getCaseGeometries(): CaseGeometries {
@@ -129,15 +230,9 @@ export function getCaseGeometries(): CaseGeometries {
   const backPanel = extrudeSlab(outline(), WALL_THICKNESS);
   backPanel.translate(0, 0, -CASE_DEPTH / 2 + WALL_THICKNESS / 2);
   const rim = extrudeSlab(rimShape, CASE_DEPTH - 2 * WALL_THICKNESS);
-  const trayLip = new TorusGeometry(0.625, 0.007, 8, 64);
-  trayLip.translate(0, 0, -CASE_DEPTH / 2 + WALL_THICKNESS);
-  const hub = new CylinderGeometry(0.068, 0.074, 0.034, 24);
-  hub.rotateX(Math.PI / 2);
-  hub.translate(0, 0, -CASE_DEPTH / 2 + WALL_THICKNESS + 0.017);
-  const hubCap = new CylinderGeometry(0.03, 0.03, 0.05, 16);
-  hubCap.rotateX(Math.PI / 2);
-  hubCap.translate(0, 0, -CASE_DEPTH / 2 + WALL_THICKNESS + 0.025);
-  const basePlastic = mergeGeometries([backPanel, rim, trayLip, hub, hubCap]);
+  const floor = -CASE_DEPTH / 2 + WALL_THICKNESS;
+  const basePlastic = mergeGeometries([backPanel, rim, ...spindle(floor)]);
+  const trayMatte = trayRecesses(floor);
 
   const frontPanel = extrudeSlab(outline(), WALL_THICKNESS);
   frontPanel.translate(CASE_WIDTH / 2, 0, -WALL_THICKNESS / 2);
@@ -155,17 +250,7 @@ export function getCaseGeometries(): CaseGeometries {
   );
   const lidPlastic = mergeGeometries([frontPanel, clipTop, clipBot]);
 
-  const discEdge = new CylinderGeometry(0.6, 0.6, 0.012, 64, 1, true);
-  discEdge.rotateX(Math.PI / 2);
-  const discRim = new RingGeometry(0.58, 0.6, 64);
-  discRim.translate(0, 0, 0.006);
-  const discMetal = mergeGeometries([discEdge, discRim]);
-
-  const discHub = new RingGeometry(0.075, 0.17, 48);
-  discHub.translate(0, 0, 0.006);
-  const stackRing = new TorusGeometry(0.182, 0.004, 6, 48);
-  stackRing.translate(0, 0, 0.006);
-  const discClear = mergeGeometries([discHub, stackRing]);
+  const { discMetal, discClear } = discParts();
 
   const makeTape = (side: -1 | 1) => {
     const geometry = new PlaneGeometry(0.3, 0.09);
@@ -181,6 +266,7 @@ export function getCaseGeometries(): CaseGeometries {
 
   cachedGeometries = {
     basePlastic,
+    trayMatte,
     lidPlastic,
     sleeve: new PlaneGeometry(
       CASE_WIDTH - 2 * SLEEVE_INSET,
@@ -193,9 +279,9 @@ export function getCaseGeometries(): CaseGeometries {
     bookletBody: new BoxGeometry(CASE_WIDTH - 0.15, CASE_HEIGHT - 0.16, 0.008),
     bookletFront: new PlaneGeometry(CASE_WIDTH - 0.15, CASE_HEIGHT - 0.16),
     discMetal,
-    discLabel: new RingGeometry(0.19, 0.58, 64, 1),
-    discMirror: new RingGeometry(0.17, 0.19, 48),
+    discLabel: new RingGeometry(DISC_HUB_RADIUS, DISC_LABEL_RADIUS, 192, 1),
     discClear,
+    discHubPrint: new RingGeometry(DISC_HOLE_RADIUS, DISC_HUB_RADIUS, 96),
     page: new PlaneGeometry(NOTE_PAGE.width, NOTE_PAGE.height),
     tapes,
     shadowPlane: new PlaneGeometry(1, 1),

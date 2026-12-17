@@ -17,3 +17,9 @@ export const CAMERA_FOV = 28;
 export const TAN_HALF_FOV = Math.tan((CAMERA_FOV * Math.PI) / 360);
 
 export const TAU = Math.PI * 2;
+
+export const DISC_RADIUS = 0.6;
+export const DISC_LABEL_RADIUS = 0.598;
+export const DISC_HUB_RADIUS = 0.17;
+export const DISC_HOLE_RADIUS = 0.075;
+export const DISC_THICKNESS = 0.012;
