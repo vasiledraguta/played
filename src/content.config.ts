@@ -1,5 +1,6 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
+import { INK_NAMES } from "./lib/colour/ink";
 import { gamesLoader } from "./lib/gamesLoader";
 
 const games = defineCollection({
@@ -19,6 +20,9 @@ const games = defineCollection({
     order: z.number().int(),
     color: z.string(),
     tone: z.string(),
+    ink: z.enum(INK_NAMES).optional(),
+    discInk: z.string(),
+    discLogo: z.string().optional(),
   }),
 });
 

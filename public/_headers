@@ -10,6 +10,9 @@
 /logos.webp
   Cache-Control: public, max-age=31536000, immutable
 
+/discs/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /games/*
   Cache-Control: public, max-age=3600
 

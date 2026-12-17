@@ -25,6 +25,12 @@ function spriteUrl(
   return `${path}?v=${hash.digest("hex").slice(0, 10)}`;
 }
 
+function discUrl(id: string, logo: string | undefined) {
+  if (!logo) return "";
+  const version = createHash("sha1").update(logo).digest("hex").slice(0, 10);
+  return `/discs/${id}.webp?v=${version}`;
+}
+
 export async function getGames() {
   const entries = await sortedGames();
   const sprite = spriteUrl("/spines.webp", entries, (data) => data.art);
@@ -51,6 +57,9 @@ export async function getGames() {
         color: data.color,
         tone: data.tone,
         font: spineFont(data.title),
+        ink: data.discInk,
+        disc: discUrl(id, data.discLogo),
+        developer: data.developer ?? "",
       };
     })
   );

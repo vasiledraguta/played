@@ -15,7 +15,7 @@ export function serializeShelfPayload(games: ShelfGame[]) {
     sprite,
     logos,
     games: games.map(
-      ({ id, title, hasLogo, meta, cover, color, tone, font }) => ({
+      ({
         id,
         title,
         hasLogo,
@@ -24,6 +24,21 @@ export function serializeShelfPayload(games: ShelfGame[]) {
         color,
         tone,
         font,
+        ink,
+        disc,
+        developer,
+      }) => ({
+        id,
+        title,
+        hasLogo,
+        meta,
+        cover,
+        color,
+        tone,
+        font,
+        ink,
+        disc,
+        developer,
       })
     ),
   };
