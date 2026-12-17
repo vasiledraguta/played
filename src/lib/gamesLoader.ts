@@ -10,7 +10,7 @@ import { INKS, pickInk, type InkName } from "./colour/ink";
 import { logoHue, renderDiscLogo } from "./disc";
 import { fetchFirstImage, logoUrls, spineArt } from "./spineArt";
 
-const VERSION = 22;
+const VERSION = 26;
 const CONCURRENCY = 8;
 
 type Measured = SpineColors & {
@@ -47,7 +47,7 @@ async function measure(raw: RawGame): Promise<Measured> {
   ]);
   const ink = pickInk(hue, colors.color, override);
   const discLogo = logo
-    ? await renderDiscLogo(logo, ink).catch(() => undefined)
+    ? await renderDiscLogo(logo).catch(() => undefined)
     : undefined;
   return {
     ...colors,

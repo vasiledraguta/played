@@ -1,6 +1,13 @@
 import sharp from "sharp";
 import { hsv, type RGB } from "./colour/hsv";
-import { dominantLogoHue, INKS, type InkName } from "./colour/ink";
+import { dominantLogoHue, INKS } from "./colour/ink";
+import {
+  clearGlow,
+  clearPixels,
+  isNeutralDark,
+  luma,
+  SOLID_ALPHA,
+} from "./logoPixels";
 
 const DISC_LOGO_WIDTH = 960;
 const DISC_LOGO_HEIGHT = 360;
@@ -51,15 +58,8 @@ interface Tones {
   outline: number;
 }
 
-function luma(pixels: Buffer, i: number) {
-  return (
-    (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255
-  );
-}
-
-function isNeutralDark(pixels: Buffer, i: number) {
-  const { s } = hsv([pixels[i], pixels[i + 1], pixels[i + 2]]);
-  return s < 0.25 && luma(pixels, i) < 0.3;
+function isOutline(pixels: Buffer, i: number) {
+  return isNeutralDark(pixels, i) || luma(pixels, i) < 0.15;
 }
 
 function measureTones(pixels: Buffer): Tones {
@@ -90,18 +90,12 @@ function measureTones(pixels: Buffer): Tones {
     tones.opaque++;
     if (isPale(pixels, i, 0.75)) tones.pale++;
     if (luma(pixels, i) > 0.6) tones.bright++;
-    if (alpha >= 230 && isNeutralDark(pixels, i)) tones.outline++;
+    if (alpha >= SOLID_ALPHA && isOutline(pixels, i)) tones.outline++;
   }
   return tones;
 }
 
-function clearPixels(pixels: Buffer, only: (i: number) => boolean) {
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3] > 0 && only(i)) pixels[i + 3] = 0;
-  }
-}
-
-export async function renderDiscLogo(source: Buffer, ink: InkName) {
+export async function renderDiscLogo(source: Buffer) {
   const { data, info } = await sharp(source)
     .trim({ threshold: 1 })
     .resize(DISC_LOGO_WIDTH, DISC_LOGO_HEIGHT, {
@@ -121,6 +115,8 @@ export async function renderDiscLogo(source: Buffer, ink: InkName) {
     tones = measureTones(data);
   }
 
+  if (clearGlow(data)) tones = measureTones(data);
+
   const outlined =
     tones.bright > tones.opaque * TONE_SHARE &&
     tones.outline > tones.opaque * OUTLINE_SHARE;
@@ -131,18 +127,19 @@ export async function renderDiscLogo(source: Buffer, ink: InkName) {
   const paleHeavy = tones.pale > tones.opaque * PALE_SHARE;
   const structured =
     (mono || paleHeavy) &&
-    ink !== "black" &&
     tones.bright > tones.opaque * TONE_SHARE &&
     tones.outline > tones.opaque * STRUCTURE_SHARE;
-  if (lightLogo && !structured) {
-    clearPixels(data, (i) => data[i + 3] < 230 && isNeutralDark(data, i));
+  if (structured) return encode(data, info.width, info.height, lightLogo);
+  if (lightLogo) {
+    clearPixels(
+      data,
+      (i) => data[i + 3] < SOLID_ALPHA && isNeutralDark(data, i)
+    );
   }
 
   const black = hexToRgb(INKS.black);
-  if (structured) {
-    paint(data, hexToRgb(INKS[ink]), (i) => isPale(data, i, 0.5));
-  } else if (mono) {
-    paint(data, lightLogo ? hexToRgb(INKS[ink]) : black);
+  if (mono) {
+    paint(data, black);
   } else if (paleHeavy) {
     paint(data, black, (i) => isPale(data, i, 0.6));
   }
