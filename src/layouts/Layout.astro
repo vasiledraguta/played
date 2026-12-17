@@ -116,16 +116,13 @@ const jsonLd = {
     >
       {header && (
         <header class="mb-6 flex items-center justify-between gap-6">
-          <div class="flex items-baseline gap-3">
-            {isHome ? (
-              <h1 class="wordmark">played</h1>
-            ) : (
-              <a href="/" class="wordmark link-item tap">
-                played
-              </a>
-            )}
-            <slot name="meta" />
-          </div>
+          {isHome ? (
+            <h1 class="wordmark">played</h1>
+          ) : (
+            <a href="/" class="wordmark link-item tap">
+              played
+            </a>
+          )}
           <div class="flex items-center gap-4 text-muted">
             <a href="https://draguta.dev" class="link-item tap">
               me
