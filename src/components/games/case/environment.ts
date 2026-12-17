@@ -14,15 +14,24 @@ import {
 } from "three";
 import { CAMERA_FOV, CAMERA_POSITION } from "./constants";
 
-const LIGHT_FORMERS: {
+interface LightFormer {
   intensity: number;
   scale: [number, number, number];
   pos: [number, number, number];
-}[] = [
+}
+
+const LIGHT_FORMERS: LightFormer[] = [
   { intensity: 3, scale: [8, 2.5, 1], pos: [0, 5, 1] },
   { intensity: 3.5, scale: [2.5, 7, 1], pos: [-5, 0.5, 3] },
   { intensity: 2.5, scale: [2, 7, 1], pos: [5, 0.5, 2] },
   { intensity: 0.8, scale: [7, 2, 1], pos: [0, 4.5, 4.5] },
+];
+
+const DISC_FORMERS: LightFormer[] = [
+  ...LIGHT_FORMERS,
+  { intensity: 6, scale: [0.15, 5, 1], pos: [-2.2, 0.8, 4.4] },
+  { intensity: 2, scale: [1.6, 1.2, 1], pos: [-3.2, -1.2, 3.8] },
+  { intensity: 1.1, scale: [7, 5, 1], pos: [0.5, -1.5, 5] },
 ];
 
 export function createRenderer(container: HTMLElement) {
@@ -52,15 +61,19 @@ export function createCamera() {
   return camera;
 }
 
-export function buildStudioEnvironment(renderer: WebGLRenderer) {
+function buildEnvironment(
+  renderer: WebGLRenderer,
+  formers: LightFormer[],
+  background: string
+) {
   const pmrem = new PMREMGenerator(renderer);
   const envScene = new Scene();
-  envScene.background = new Color("#1c1c1c");
+  envScene.background = new Color(background);
 
   const plane = new PlaneGeometry(1, 1);
   const materials: MeshBasicMaterial[] = [];
 
-  for (const former of LIGHT_FORMERS) {
+  for (const former of formers) {
     const material = new MeshBasicMaterial({
       color: new Color(former.intensity, former.intensity, former.intensity),
       side: DoubleSide,
@@ -79,6 +92,14 @@ export function buildStudioEnvironment(renderer: WebGLRenderer) {
   for (const material of materials) material.dispose();
   pmrem.dispose();
   return renderTarget;
+}
+
+export function buildStudioEnvironment(renderer: WebGLRenderer) {
+  return buildEnvironment(renderer, LIGHT_FORMERS, "#1c1c1c");
+}
+
+export function buildDiscEnvironment(renderer: WebGLRenderer) {
+  return buildEnvironment(renderer, DISC_FORMERS, "#2e2e2e");
 }
 
 export function createKeyLight() {

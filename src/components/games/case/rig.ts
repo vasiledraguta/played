@@ -1,5 +1,11 @@
 import { Group, Mesh } from "three";
-import { CASE_DEPTH, CASE_WIDTH, DISC_Z, WALL_THICKNESS } from "./constants";
+import {
+  CASE_DEPTH,
+  CASE_WIDTH,
+  DISC_THICKNESS,
+  DISC_Z,
+  WALL_THICKNESS,
+} from "./constants";
 import type { CaseGeometries } from "./geometry";
 import type { CaseMaterials, SharedMaterials } from "./materials";
 
@@ -33,6 +39,10 @@ export function buildCaseRig(
   basePlastic.receiveShadow = true;
   root.add(basePlastic);
 
+  const trayMatte = new Mesh(geometries.trayMatte, shared.matte);
+  trayMatte.receiveShadow = true;
+  root.add(trayMatte);
+
   const backSleeve = new Mesh(geometries.sleeve, materials.back);
   backSleeve.position.set(0, 0, -CASE_DEPTH / 2 - 0.001);
   backSleeve.rotation.y = Math.PI;
@@ -50,15 +60,16 @@ export function buildCaseRig(
   discGroup.visible = false;
 
   const discMetal = new Mesh(geometries.discMetal, shared.rim);
+  discMetal.castShadow = true;
   const discLabel = new Mesh(geometries.discLabel, materials.label);
-  discLabel.position.z = 0.0065;
+  discLabel.position.z = DISC_THICKNESS / 2 + 0.0002;
+  discLabel.castShadow = true;
   discLabel.receiveShadow = true;
 
-  const discMirror = new Mesh(geometries.discMirror, shared.mirror);
-  discMirror.position.z = 0.006;
-
   const discClear = new Mesh(geometries.discClear, shared.clear);
-  discGroup.add(discMetal, discLabel, discMirror, discClear);
+  const discHubPrint = new Mesh(geometries.discHubPrint, shared.hubPrint);
+  discHubPrint.position.z = DISC_THICKNESS / 2 + 0.0003;
+  discGroup.add(discMetal, discLabel, discClear, discHubPrint);
   root.add(discGroup);
 
   const lid = new Group();

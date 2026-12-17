@@ -1,5 +1,6 @@
 import {
   DataTexture,
+  DoubleSide,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -9,14 +10,20 @@ import {
   Vector2,
 } from "three";
 import { disposeTexture } from "./art/canvas";
-import { contactShadowTexture, filmNormal } from "./art/surfaces";
+import {
+  contactShadowTexture,
+  filmNormal,
+  hubPrintTexture,
+  radialDirections,
+} from "./art/surfaces";
 
 export interface SharedMaterials {
   white1x1: DataTexture;
   plastic: MeshPhysicalMaterial;
   clear: MeshPhysicalMaterial;
-  rim: MeshStandardMaterial;
-  mirror: MeshStandardMaterial;
+  rim: MeshPhysicalMaterial;
+  matte: MeshStandardMaterial;
+  hubPrint: MeshStandardMaterial;
   paper: MeshStandardMaterial;
 }
 
@@ -52,15 +59,22 @@ export function getSharedMaterials(): SharedMaterials {
       clearcoat: 1,
       depthWrite: false,
     }),
-    rim: new MeshStandardMaterial({
-      color: "#cfd3d9",
-      metalness: 1,
-      roughness: 0.2,
+    rim: new MeshPhysicalMaterial({
+      color: "#c3c8ce",
+      metalness: 0.7,
+      roughness: 0.22,
+      clearcoat: 1,
+      clearcoatRoughness: 0.05,
     }),
-    mirror: new MeshStandardMaterial({
-      color: "#cfd3d9",
-      metalness: 1,
-      roughness: 0.1,
+    matte: new MeshStandardMaterial({
+      color: "#050505",
+      roughness: 0.75,
+    }),
+    hubPrint: new MeshStandardMaterial({
+      map: hubPrintTexture(),
+      transparent: true,
+      roughness: 0.55,
+      depthWrite: false,
     }),
     paper: new MeshStandardMaterial({
       color: "#ecebe6",
@@ -82,7 +96,8 @@ function createFilmMaterial(placeholder: Texture) {
   });
 }
 
-type TextureSlot = "cover" | "back" | "spine" | "label" | "page" | "tape";
+type TextureSlot =
+  "cover" | "back" | "spine" | "label" | "labelSurface" | "page" | "tape";
 
 export function createCaseMaterials(placeholder: DataTexture) {
   const cover = createFilmMaterial(placeholder);
@@ -90,9 +105,18 @@ export function createCaseMaterials(placeholder: DataTexture) {
   const spine = createFilmMaterial(placeholder);
   const label = new MeshPhysicalMaterial({
     map: placeholder,
-    roughness: 0.6,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.35,
+    roughnessMap: placeholder,
+    metalnessMap: placeholder,
+    iridescenceMap: placeholder,
+    roughness: 1,
+    metalness: 1,
+    anisotropy: 0.8,
+    anisotropyMap: radialDirections(),
+    iridescence: 0.3,
+    iridescenceIOR: 1.5,
+    iridescenceThicknessMinimum: 260,
+    iridescenceThicknessMaximum: 380,
+    shadowSide: DoubleSide,
   });
   const bookletFront = new MeshStandardMaterial({
     map: placeholder,
@@ -121,6 +145,7 @@ export function createCaseMaterials(placeholder: DataTexture) {
     back: null,
     spine: null,
     label: null,
+    labelSurface: null,
     page: null,
     tape: null,
   };
@@ -134,6 +159,9 @@ export function createCaseMaterials(placeholder: DataTexture) {
   const clearTextures = () => {
     const mapped = [cover, bookletFront, back, spine, label, page, tape];
     for (const material of mapped) material.map = placeholder;
+    label.roughnessMap = placeholder;
+    label.metalnessMap = placeholder;
+    label.iridescenceMap = placeholder;
     for (const slot of Object.keys(owned) as TextureSlot[]) own(slot, null);
   };
 
@@ -158,8 +186,12 @@ export function createCaseMaterials(placeholder: DataTexture) {
       back.map = own("back", texture);
       back.color.set("#ffffff");
     },
-    setLabel(texture: Texture) {
-      label.map = own("label", texture);
+    setLabel(map: Texture, surface: Texture) {
+      label.map = own("label", map);
+      const channels = own("labelSurface", surface);
+      label.roughnessMap = channels;
+      label.metalnessMap = channels;
+      label.iridescenceMap = channels;
       label.color.set("#ffffff");
     },
     setNote(pageTex: Texture | null, tapeTex: Texture | null) {

@@ -1,4 +1,9 @@
-import { CanvasTexture, SRGBColorSpace, type Texture } from "three";
+import {
+  CanvasTexture,
+  NoColorSpace,
+  SRGBColorSpace,
+  type Texture,
+} from "three";
 
 export const PAPER = "#f2f1ec";
 export const CHARCOAL = "#21201c";
@@ -13,6 +18,13 @@ export function createSurface(width: number, height: number) {
 export function canvasToTexture(canvas: HTMLCanvasElement) {
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
+export function canvasToDataTexture(canvas: HTMLCanvasElement) {
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = NoColorSpace;
   map.anisotropy = 4;
   return map;
 }

@@ -3,7 +3,8 @@ import type { ShelfGame } from "@/lib/games";
 import type { BackDetails } from "../backDetails";
 import { backTexture } from "./art/back";
 import { coverTexture } from "./art/cover";
-import { labelTexture } from "./art/label";
+import { loadImage } from "../images";
+import { labelTextures } from "./art/label";
 import { noteTexture, tapeTexture } from "./art/note";
 import { spineTexture } from "./art/spine";
 import "./case.css";
@@ -14,6 +15,7 @@ import {
   TAN_HALF_FOV,
 } from "./constants";
 import {
+  buildDiscEnvironment,
   buildStudioEnvironment,
   createCamera,
   createKeyLight,
@@ -44,6 +46,9 @@ export function createCaseScene(container: HTMLElement) {
 
   const shared = getSharedMaterials();
   const materials = createCaseMaterials(shared.white1x1);
+  const discEnvironment = buildDiscEnvironment(renderer).texture;
+  materials.label.envMap = discEnvironment;
+  shared.rim.envMap = discEnvironment;
   const rig = buildCaseRig(getCaseGeometries(), shared, materials);
   scene.add(rig.contactShadow);
   scene.add(rig.holder);
@@ -53,6 +58,7 @@ export function createCaseScene(container: HTMLElement) {
   const ndc = new Vector2();
 
   let pendingLabel: (() => void) | null = null;
+  let labelSession = 0;
   let width = 1;
   let height = 1;
   let fit = 1;
@@ -187,8 +193,17 @@ export function createCaseScene(container: HTMLElement) {
         spineTexture(sprites, game),
         game.color
       );
+      const session = ++labelSession;
+      const discLogo = game.disc
+        ? loadImage(game.disc).catch(() => null)
+        : Promise.resolve(null);
       pendingLabel = () => {
-        if (active) materials.setLabel(labelTexture(img, game));
+        void discLogo.then((logo) => {
+          if (!active || session !== labelSession) return;
+          const { map, surface } = labelTextures(game, logo);
+          materials.setLabel(map, surface);
+          invalidate();
+        });
       };
 
       rig.discGroup.visible = false;
@@ -279,6 +294,7 @@ export function createCaseScene(container: HTMLElement) {
 
     hideCase() {
       pendingLabel = null;
+      labelSession++;
       active = false;
       rig.root.visible = false;
       rig.discGroup.visible = false;
