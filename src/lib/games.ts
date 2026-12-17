@@ -60,6 +60,7 @@ export async function getGames() {
         ink: data.discInk,
         disc: discUrl(id, data.discLogo),
         developer: data.developer ?? "",
+        publisher: data.publisher ?? "",
       };
     })
   );
