@@ -6,27 +6,56 @@ import {
   FALLBACK_COLORS,
   type SpineColors,
 } from "./colour/palette";
-import { logoUrls, spineArt } from "./spineArt";
+import { INKS, pickInk, type InkName } from "./colour/ink";
+import { logoHue, renderDiscLogo } from "./disc";
+import { fetchFirstImage, logoUrls, spineArt } from "./spineArt";
 
-const VERSION = 13;
+const VERSION = 22;
 const CONCURRENCY = 8;
 
-type Measured = SpineColors & { art?: string; logoArt?: string };
+type Measured = SpineColors & {
+  art?: string;
+  logoArt?: string;
+  discInk: string;
+  discLogo?: string;
+};
 type RawGame = {
   id: string;
   cover: string;
   logo?: string;
+  ink?: string;
 };
 
+function inkOverride(raw: RawGame) {
+  return raw.ink && raw.ink in INKS ? (raw.ink as InkName) : undefined;
+}
+
 async function measure(raw: RawGame): Promise<Measured> {
+  const override = inkOverride(raw);
   const res = await fetch(raw.cover).catch(() => null);
-  if (!res?.ok) return { ...FALLBACK_COLORS };
+  if (!res?.ok) {
+    return { ...FALLBACK_COLORS, discInk: INKS[override ?? "black"] };
+  }
   const cover = Buffer.from(await res.arrayBuffer());
-  const [colors, spine] = await Promise.all([
+  const [colors, logo] = await Promise.all([
     extractPalette(cover),
-    spineArt(cover, logoUrls(raw.cover, raw.logo)).catch(() => null),
+    fetchFirstImage(logoUrls(raw.cover, raw.logo)),
   ]);
-  return { ...colors, art: spine?.art, logoArt: spine?.logo };
+  const [spine, hue] = await Promise.all([
+    spineArt(cover, logo).catch(() => null),
+    logo ? logoHue(logo).catch(() => null) : null,
+  ]);
+  const ink = pickInk(hue, colors.color, override);
+  const discLogo = logo
+    ? await renderDiscLogo(logo, ink).catch(() => undefined)
+    : undefined;
+  return {
+    ...colors,
+    art: spine?.art,
+    logoArt: spine?.logo,
+    discInk: INKS[ink],
+    discLogo,
+  };
 }
 
 async function runPool<T>(
@@ -66,7 +95,7 @@ export function gamesLoader(path: string): Loader {
         let measured = 0;
 
         await runPool(list, CONCURRENCY, async (raw, order) => {
-          const source = [VERSION, raw.cover, raw.logo].join(":");
+          const source = [VERSION, raw.cover, raw.logo, raw.ink].join(":");
           const digest = generateDigest({ ...raw, order, source, format: 2 });
           const sourceKey = `source:${raw.id}`;
           const existing = store.get(raw.id);
@@ -79,6 +108,8 @@ export function gamesLoader(path: string): Loader {
               tone: cached.tone,
               art: cached.art,
               logoArt: cached.logoArt,
+              discInk: cached.discInk,
+              discLogo: cached.discLogo,
             };
           } else {
             spine = await measure(raw);
@@ -86,10 +117,19 @@ export function gamesLoader(path: string): Loader {
           }
 
           meta.set(sourceKey, source);
-          const { color, tone, art, logoArt } = spine;
+          const { color, tone, art, logoArt, discInk, discLogo } = spine;
           const data = await parseData({
             id: raw.id,
-            data: { ...raw, order, color, tone, art, logoArt },
+            data: {
+              ...raw,
+              order,
+              color,
+              tone,
+              art,
+              logoArt,
+              discInk,
+              discLogo,
+            },
           });
           store.set({ id: raw.id, data, digest });
         });
