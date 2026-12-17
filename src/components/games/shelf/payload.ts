@@ -27,6 +27,7 @@ export function serializeShelfPayload(games: ShelfGame[]) {
         ink,
         disc,
         developer,
+        publisher,
       }) => ({
         id,
         title,
@@ -39,6 +40,7 @@ export function serializeShelfPayload(games: ShelfGame[]) {
         ink,
         disc,
         developer,
+        publisher,
       })
     ),
   };

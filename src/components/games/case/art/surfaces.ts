@@ -6,7 +6,6 @@ import {
   RGBAFormat,
   UnsignedByteType,
 } from "three";
-import { MONO } from "../../fonts";
 import { DISC_HUB_RADIUS } from "../constants";
 import { canvasToTexture, createRandom, createSurface } from "./canvas";
 
@@ -160,32 +159,6 @@ export function hubPrintTexture() {
     ctx.beginPath();
     ctx.arc(center, center, scale(r), 0, Math.PI * 2);
     ctx.stroke();
-  }
-
-  const text = "PLYD MOULD 07  ◦  A2  ◦  ".repeat(3);
-  const radius = scale(0.142);
-  ctx.font = `400 ${scale(0.0062)}px ${MONO}`;
-  ctx.letterSpacing = `${scale(0.0012)}px`;
-  ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const chars = [...text];
-  const widths = chars.map((ch) => ctx.measureText(ch).width);
-  const total = widths.reduce((sum, w) => sum + w, 0);
-  const step = (Math.PI * 2) / total;
-  let angle = -Math.PI / 2;
-  for (let i = 0; i < chars.length; i++) {
-    const half = (widths[i] * step) / 2;
-    angle += half;
-    ctx.save();
-    ctx.translate(
-      center + radius * Math.cos(angle),
-      center + radius * Math.sin(angle)
-    );
-    ctx.rotate(angle + Math.PI / 2);
-    ctx.fillText(chars[i], 0, 0);
-    ctx.restore();
-    angle += half;
   }
 
   cachedHubPrint = canvasToTexture(canvas);

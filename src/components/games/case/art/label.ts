@@ -13,12 +13,11 @@ const CENTER = SIZE / 2;
 const TAU = Math.PI * 2;
 
 const SILVER = "#d4d7dc";
-const ETCH = "rgba(143, 149, 157, 0.75)";
 const BLACK = "#1b1b1b";
 const SILVER_ROUGHNESS = 0.2;
-const ETCH_ROUGHNESS = 0.55;
 const INK_ROUGHNESS = 0.62;
 const LIGHT_INK = 0.25;
+const ETCH_ROUGHNESS = 0.55;
 
 const BAND_INNER = 0.468;
 const BAND_OUTER = 0.584;
@@ -27,10 +26,54 @@ const LOGO_BOX = { y: -0.315, width: 0.5 };
 const LOGO_AREA = {
   top: 0.36,
   bottom: 0.25,
-  floor: 0.215,
+  floor: 0.235,
   radius: 0.44,
   halfWidth: 0.31,
   maxHeight: 0.22,
+};
+const PRESSING = {
+  mirror: [0.17, 0.19],
+  bca: [0.193, 0.205],
+  etch: 0.221,
+  data: [0.235, 0.44],
+  leadOut: 0.444,
+};
+
+type Look = {
+  mirror: (ctx: CanvasRenderingContext2D) => string | CanvasGradient;
+  bca: string;
+  etch: string;
+  data: (strength: number) => string;
+  leadOut: string;
+};
+
+const COLOR_LOOK: Look = {
+  mirror: (ctx) => {
+    const gradient = ctx.createRadialGradient(
+      CENTER,
+      CENTER,
+      px(PRESSING.mirror[0]),
+      CENTER,
+      CENTER,
+      px(PRESSING.mirror[1])
+    );
+    gradient.addColorStop(0, "#9ea3aa");
+    gradient.addColorStop(0.5, "#f1f2f4");
+    gradient.addColorStop(1, "#b3b7bd");
+    return gradient;
+  },
+  bca: "rgba(70, 74, 80, 0.55)",
+  etch: "rgba(128, 134, 142, 0.8)",
+  data: (strength) => `rgba(90, 96, 104, ${0.025 + 0.05 * strength})`,
+  leadOut: "rgba(70, 76, 84, 0.3)",
+};
+
+const SURFACE_LOOK: Look = {
+  mirror: () => surfaceChannels(0, 0.04, 1),
+  bca: surfaceChannels(0, 0.45, 0.6),
+  etch: surfaceChannels(1, ETCH_ROUGHNESS, 1),
+  data: (strength) => surfaceChannels(1, 0.3, 1, 0.15 + 0.35 * strength),
+  leadOut: surfaceChannels(1, 0.38, 1),
 };
 
 const px = (r: number) => (r * CENTER) / DISC_LABEL_RADIUS;
@@ -38,10 +81,22 @@ const px = (r: number) => (r * CENTER) / DISC_LABEL_RADIUS;
 function surfaceChannels(
   iridescence: number,
   roughness: number,
-  metal: number
+  metal: number,
+  alpha = 1
 ) {
   const c = (v: number) => Math.round(v * 255);
-  return `rgb(${c(iridescence)} ${c(roughness)} ${c(metal)})`;
+  return `rgb(${c(iridescence)} ${c(roughness)} ${c(metal)} / ${alpha})`;
+}
+
+function seeded(text: string) {
+  let state = 2166136261;
+  for (const ch of text) state = Math.imul(state ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    state = Math.imul(state ^ (state >>> 15), 2246822507);
+    state = Math.imul(state ^ (state >>> 13), 3266489909);
+    state ^= state >>> 16;
+    return (state >>> 0) / 4294967296;
+  };
 }
 
 function drawArcText(
@@ -90,6 +145,91 @@ function fitArcText(
   drawArcText(ctx, text, radius, top);
 }
 
+function drawRingText(ctx: CanvasRenderingContext2D, text: string, r: number) {
+  const radius = px(r);
+  const unit = ctx.measureText(text).width;
+  const repeats = Math.max(1, Math.floor((TAU * radius * 0.96) / unit));
+  const chars = [...text.repeat(repeats)];
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const step = TAU / widths.reduce((sum, w) => sum + w, 0);
+  let angle = -Math.PI / 2;
+  for (let i = 0; i < chars.length; i++) {
+    angle += (widths[i] * step) / 2;
+    ctx.save();
+    ctx.translate(
+      CENTER + radius * Math.cos(angle),
+      CENTER + radius * Math.sin(angle)
+    );
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText(chars[i], 0, 0);
+    ctx.restore();
+    angle += (widths[i] * step) / 2;
+  }
+}
+
+function ring(ctx: CanvasRenderingContext2D, inner: number, outer: number) {
+  ctx.beginPath();
+  ctx.arc(CENTER, CENTER, px(outer), 0, TAU);
+  ctx.arc(CENTER, CENTER, px(inner), 0, TAU, true);
+}
+
+function drawPressing(
+  ctx: CanvasRenderingContext2D,
+  look: Look,
+  game: ShelfGame
+) {
+  const random = seeded(game.title);
+  for (let r = PRESSING.data[0]; r < PRESSING.data[1]; r += 0.012) {
+    ring(ctx, r, r + 0.006);
+    ctx.fillStyle = look.data(random());
+    ctx.fill();
+  }
+
+  ring(ctx, PRESSING.mirror[0], PRESSING.mirror[1]);
+  ctx.fillStyle = look.mirror(ctx);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(CENTER, CENTER);
+  ctx.fillStyle = look.bca;
+  const [bcaInner, bcaOuter] = PRESSING.bca;
+  const bars = 220;
+  for (let i = 0; i < bars; i++) {
+    const width = random();
+    if (width < 0.35) continue;
+    ctx.save();
+    ctx.rotate((i / bars) * TAU);
+    const half = px(0.0008 + 0.0014 * width);
+    ctx.fillRect(px(bcaInner), -half, px(bcaOuter - bcaInner), half * 2);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  ctx.save();
+  setText(ctx, look.etch);
+  ctx.font = `400 ${px(0.0125)}px ${MONO}`;
+  ctx.letterSpacing = `${px(0.003)}px`;
+  const etch = [game.title, game.developer, game.meta]
+    .filter(Boolean)
+    .map((part) => part.toUpperCase())
+    .join("  ·  ");
+  drawRingText(ctx, `${etch}  ·  `, PRESSING.etch);
+  ctx.restore();
+
+  ring(ctx, PRESSING.leadOut - 0.003, PRESSING.leadOut + 0.003);
+  ctx.fillStyle = look.leadOut;
+  ctx.fill();
+}
+
+function creditLine(game: ShelfGame) {
+  const developer = game.developer.toUpperCase();
+  const publisher = game.publisher.toUpperCase();
+  const owner = publisher || developer;
+  const copyright = owner ? `© ${game.meta} ${owner}` : game.meta;
+  if (!developer || developer === owner) return copyright;
+  return `${developer}  ·  ${copyright}`;
+}
+
 function luminance(hex: string) {
   const value = Number.parseInt(hex.slice(1), 16);
   const channel = (shift: number) => {
@@ -103,20 +243,6 @@ function setText(ctx: CanvasRenderingContext2D, fill: string) {
   ctx.fillStyle = fill;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-}
-
-function catalogue(game: ShelfGame) {
-  return `PLYD-${String(game.index + 1).padStart(4, "0")}`;
-}
-
-function drawEtch(ctx: CanvasRenderingContext2D, fill: string, code: string) {
-  ctx.save();
-  setText(ctx, fill);
-  ctx.font = `400 ${px(0.014)}px ${MONO}`;
-  ctx.letterSpacing = `${px(0.003)}px`;
-  drawArcText(ctx, `${code}-01  A2  ·  M07`, px(0.198), false);
-  drawArcText(ctx, "▲ 3", px(0.198), true);
-  ctx.restore();
 }
 
 function logoPlacement(aspect: number) {
@@ -175,8 +301,7 @@ function drawTitle(ctx: CanvasRenderingContext2D, title: string) {
 function drawInk(
   ctx: CanvasRenderingContext2D,
   game: ShelfGame,
-  logo: HTMLImageElement | null,
-  code: string
+  logo: HTMLImageElement | null
 ) {
   ctx.beginPath();
   ctx.arc(CENTER, CENTER, px(BAND_OUTER), 0, TAU);
@@ -201,18 +326,9 @@ function drawInk(
     Math.PI * 0.8
   );
   ctx.letterSpacing = `${px(0.005)}px`;
-  const legal = [
-    game.developer.toUpperCase(),
-    game.meta,
-    "DISC 1 OF 1",
-    code,
-    "MADE IN EU",
-  ]
-    .filter(Boolean)
-    .join("  ·  ");
   fitArcText(
     ctx,
-    legal,
+    creditLine(game),
     BAND_TEXT,
     false,
     (size) => `500 ${size}px ${MONO}`,
@@ -229,33 +345,22 @@ function drawInk(
 
   if (logo) drawLogo(ctx, logo);
   else drawTitle(ctx, game.title);
-
-  ctx.save();
-  setText(ctx, BLACK);
-  ctx.font = `500 ${px(0.042)}px ${MONO}`;
-  ctx.fillText(game.meta, CENTER + px(-0.33), CENTER);
-  ctx.fillText("DISC 1", CENTER + px(0.33), CENTER);
-  ctx.font = `500 ${px(0.03)}px ${MONO}`;
-  ctx.letterSpacing = `${px(0.004)}px`;
-  ctx.fillText(code, CENTER, CENTER + px(0.29));
-  ctx.restore();
 }
 
 export function labelTextures(game: ShelfGame, logo: HTMLImageElement | null) {
-  const code = catalogue(game);
   const [ink, inkCtx] = createSurface(SIZE, SIZE);
-  drawInk(inkCtx, game, logo, code);
+  drawInk(inkCtx, game, logo);
 
   const [color, colorCtx] = createSurface(SIZE, SIZE);
   colorCtx.fillStyle = SILVER;
   colorCtx.fillRect(0, 0, SIZE, SIZE);
-  drawEtch(colorCtx, ETCH, code);
+  drawPressing(colorCtx, COLOR_LOOK, game);
   colorCtx.drawImage(ink, 0, 0);
 
   const [surface, surfaceCtx] = createSurface(SIZE, SIZE);
   surfaceCtx.fillStyle = surfaceChannels(1, SILVER_ROUGHNESS, 1);
   surfaceCtx.fillRect(0, 0, SIZE, SIZE);
-  drawEtch(surfaceCtx, surfaceChannels(1, ETCH_ROUGHNESS, 1), code);
+  drawPressing(surfaceCtx, SURFACE_LOOK, game);
   inkCtx.globalCompositeOperation = "source-in";
   inkCtx.fillStyle = surfaceChannels(0, INK_ROUGHNESS, 0);
   inkCtx.fillRect(0, 0, SIZE, SIZE);
