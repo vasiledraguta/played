@@ -19,11 +19,10 @@ function initShelf() {
   const dialog =
     document.querySelector<HTMLDialogElement>("[data-game-viewer]");
 
-  const { sprite, logos, games } = parseShelfPayload();
+  const { sprite, games } = parseShelfPayload();
   if (room) {
     revealShelf(room, [
       sprite,
-      logos,
       "/textures/oak-rail.webp",
       "/textures/oak-stile.webp",
     ]);

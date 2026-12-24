@@ -31,13 +31,7 @@ const shelfPayload = serializeShelfPayload(games);
                   aria-label={`${game.title}, ${game.meta}`}
                   data-spine
                   data-i={game.index}
-                >
-                  {!game.hasLogo && (
-                    <span class="shelf-spine-title" aria-hidden="true">
-                      {game.title}
-                    </span>
-                  )}
-                </button>
+                />
               </li>
             ))}
           </ul>

@@ -6,7 +6,6 @@ import { getGames } from "@/lib/games";
 
 const games = await getGames();
 const sprite = games[0]?.sprite;
-const logos = games[0]?.logos;
 const shelfStylesheet = shelfCssHref(games);
 ---
 
@@ -15,9 +14,6 @@ const shelfStylesheet = shelfCssHref(games);
     <link rel="stylesheet" href={shelfStylesheet} />
     {sprite && (
       <link rel="preload" as="image" href={sprite} fetchpriority="high" />
-    )}
-    {logos && (
-      <link rel="preload" as="image" href={logos} fetchpriority="high" />
     )}
     <link
       rel="preload"

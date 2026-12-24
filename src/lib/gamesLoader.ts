@@ -5,69 +5,35 @@ import type { Loader } from "astro/loaders";
 import { artFile, LOCK_FILE } from "./art/lock";
 import type { ArtSources } from "./art/pieces";
 import { extractPalette, type SpineColors } from "./colour/palette";
-import { INKS, pickInk, type InkName } from "./colour/ink";
-import { logoHue, renderDiscLogo } from "./disc";
-import { scannedSpineArt, spineArt } from "./spineArt";
+import { spineCell } from "./spineArt";
 
-const VERSION = 27;
+const VERSION = 28;
 const CONCURRENCY = 8;
 
-type Measured = SpineColors & {
-  art?: string;
-  logoArt?: string;
-  discInk: string;
-  discLogo?: string;
-};
-type RawGame = ArtSources & { ink?: string };
+type Measured = SpineColors & { spineCell: string };
 
-function inkOverride(raw: RawGame) {
-  return raw.ink && raw.ink in INKS ? (raw.ink as InkName) : undefined;
-}
-
-async function readArt(raw: RawGame) {
-  const read = (piece: string) =>
-    readFile(artFile(`${raw.id}/${piece}`)).catch(() => null);
-  const [cover, logo, spine] = await Promise.all([
-    read("cover"),
-    read("logo"),
-    raw.spine ? read("spine") : null,
-  ]);
-  if (!cover || (raw.logo && !logo) || (raw.spine && !spine)) {
-    throw new Error(`Artwork missing for "${raw.id}". Run "bun run art".`);
+async function readArt({ id }: ArtSources) {
+  const read = (piece: string) => readFile(artFile(`${id}/${piece}`));
+  try {
+    const [cover, spine] = await Promise.all([read("cover"), read("spine")]);
+    return { cover, spine };
+  } catch {
+    throw new Error(`Artwork missing for "${id}". Run "bun run art".`);
   }
-  return { cover, logo, spine };
 }
 
 type LocalArt = Awaited<ReturnType<typeof readArt>>;
 
-function artHash({ cover, logo, spine }: LocalArt) {
-  const hash = createHash("sha1");
-  for (const image of [cover, logo, spine]) {
-    hash.update("\0");
-    if (image) hash.update(image);
-  }
-  return hash.digest("hex");
+function artHash({ cover, spine }: LocalArt) {
+  return createHash("sha1").update(cover).update(spine).digest("hex");
 }
 
-async function measure(
-  raw: RawGame,
-  { cover, logo, spine }: LocalArt
-): Promise<Measured> {
-  const [colors, hue, generated, discLogo] = await Promise.all([
+async function measure({ cover, spine }: LocalArt): Promise<Measured> {
+  const [colors, cell] = await Promise.all([
     extractPalette(cover),
-    logo ? logoHue(logo).catch(() => null) : null,
-    spine
-      ? scannedSpineArt(spine).then((art) => ({ art, logo: undefined }))
-      : spineArt(cover, logo).catch(() => null),
-    logo && !raw.disc ? renderDiscLogo(logo).catch(() => undefined) : undefined,
+    spineCell(spine),
   ]);
-  return {
-    ...colors,
-    art: generated?.art,
-    logoArt: generated?.logo,
-    discInk: INKS[pickInk(hue, colors.color, inkOverride(raw))],
-    discLogo,
-  };
+  return { ...colors, spineCell: cell };
 }
 
 async function runPool<T>(
@@ -102,19 +68,14 @@ export function gamesLoader(path: string): Loader {
       const file = fileURLToPath(new URL(path, config.root));
 
       const sync = async () => {
-        const list = JSON.parse(await readFile(file, "utf8")) as RawGame[];
+        const list = JSON.parse(await readFile(file, "utf8")) as ArtSources[];
         const ids = new Set(list.map((game) => game.id));
         let measured = 0;
 
         await runPool(list, CONCURRENCY, async (raw, order) => {
           const local = await readArt(raw);
-          const source = [
-            VERSION,
-            artHash(local),
-            raw.ink,
-            Boolean(raw.disc),
-          ].join(":");
-          const digest = generateDigest({ ...raw, order, source, format: 2 });
+          const source = `${VERSION}:${artHash(local)}`;
+          const digest = generateDigest({ ...raw, order, source, format: 3 });
           const sourceKey = `source:${raw.id}`;
           const existing = store.get(raw.id);
 
@@ -124,30 +85,17 @@ export function gamesLoader(path: string): Loader {
             spine = {
               color: cached.color,
               tone: cached.tone,
-              art: cached.art,
-              logoArt: cached.logoArt,
-              discInk: cached.discInk,
-              discLogo: cached.discLogo,
+              spineCell: cached.spineCell,
             };
           } else {
-            spine = await measure(raw, local);
+            spine = await measure(local);
             measured++;
           }
 
           meta.set(sourceKey, source);
-          const { color, tone, art, logoArt, discInk, discLogo } = spine;
           const data = await parseData({
             id: raw.id,
-            data: {
-              ...raw,
-              order,
-              color,
-              tone,
-              art,
-              logoArt,
-              discInk,
-              discLogo,
-            },
+            data: { ...raw, order, ...spine },
           });
           store.set({ id: raw.id, data, digest });
         });

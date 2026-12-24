@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { RENDER_VERSION, type Piece } from "./pieces";
+import type { Piece } from "./pieces";
 
-export type ArtLock = Record<string, { source: string; missing?: true }>;
+export type ArtLock = Record<string, { source: string }>;
 
 export const ART_DIR = join(process.cwd(), "src/assets/art");
 export const LOCK_FILE = join(ART_DIR, "lock.json");
@@ -14,7 +14,7 @@ export function pieceKey(id: string, piece: Piece) {
 
 export function pieceSource(piece: Piece) {
   return createHash("sha1")
-    .update([RENDER_VERSION, ...piece.urls].join("\0"))
+    .update([piece.version, ...piece.sources.flat()].join("\0"))
     .digest("hex")
     .slice(0, 12);
 }

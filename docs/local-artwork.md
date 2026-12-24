@@ -13,29 +13,63 @@ never download artwork.
 
 ## Fields in `games.json`
 
-| Field   | Source                                                            |
-| ------- | ----------------------------------------------------------------- |
-| `cover` | Cover image                                                       |
-| `logo`  | Transparent logo. Steam covers find theirs without it             |
-| `spine` | Scan of a real spine. Without it, one is made from cover and logo |
-| `disc`  | `url` of a disc scan, and `hub`, the size of its clear centre     |
-| `shots` | Four screenshots for the back cover                               |
+| Field   | Meaning                                                          |
+| ------- | ---------------------------------------------------------------- |
+| `cover` | Cover image                                                      |
+| `spine` | A scan or a design, see below                                    |
+| `disc`  | `url` of a disc image. `hub` is its clear centre, 0.2 by default |
+| `logo`  | Transparent logo. Steam covers find theirs without it            |
+| `art`   | Wide key art. Steam covers find theirs without it                |
+| `focus` | Where the subject of the key art is, from 0 (left) to 1 (right)  |
+| `shots` | Four screenshots for the back cover                              |
 
-`hub` is about 0.29 for Xbox discs and 0.2 for the rest.
+A game without `disc` gets one made from its key art and logo.
+
+### Scanned spines
+
+Scans come from any platform. Only the parts worth keeping are used, and the
+rest (platform header, product code, ratings) is filled with the background of
+the spine. Every number is a share of the height, from 0 (top) to 1 (bottom).
+
+| Field    | Meaning                                                        |
+| -------- | -------------------------------------------------------------- |
+| `url`    | The scan                                                       |
+| `keep`   | Parts to keep: `[from, to]`, or `[from, to, at]` to move one   |
+| `mirror` | Fill the ends by mirroring this much of the scan, for textures |
+| `fill`   | Fill with this colour instead                                  |
+| `logo`   | `[centre, length]` of the game logo, drawn over the scan       |
+| `area`   | `[left, width]` of the spine inside a scan of the whole cover  |
+
+### Designed spines
+
+For games without a usable scan.
+
+| Field    | Meaning                                                                                 |
+| -------- | --------------------------------------------------------------------------------------- |
+| `colour` | Background                                                                              |
+| `art`    | `true` shows the key art at the bottom                                                  |
+| `hide`   | Parts of the logo to leave out, as `[left, top, right, bottom]`                         |
+| `line`   | Parts of a stacked logo to set in one line, same format. A fifth number scales the part |
+| `centre` | Where the logo sits, 0.46 by default                                                    |
+| `length` | Longest the logo can get, 0.635 by default                                              |
+| `width`  | Widest the logo can get, as a share of the spine width                                  |
+| `badge`  | Publisher logo for the bottom                                                           |
 
 ## Where things live
 
 - `scripts/art.ts` downloads, renders and removes unused files.
-- `src/lib/art/pieces.ts` holds sizes and quality. Raise `RENDER_VERSION` after
-  changing them to render everything again.
+- `src/lib/art/pieces.ts` lists the images of a game. Raise a number in
+  `VERSIONS` after changing how that image is drawn, to render it again.
+- `src/lib/art/spine.ts` and `disc.ts` draw spines and discs.
 - `src/assets/art/<id>/` holds the finished WebP files.
 - `src/assets/art/lock.json` records which source each file came from.
 - `.cache/art` holds the downloaded originals. Git ignores it.
 
 ## Notes
 
-- Spine and disc scans come from the
-  [LaunchBox Games Database](https://gamesdb.launchbox-app.com/).
+- Spines and discs come from the
+  [LaunchBox Games Database](https://gamesdb.launchbox-app.com/). Some of the
+  discs are fan-made, because the game never came on a PC disc.
 - 18 screenshots come from Fandom wikis, which refuse downloads (HTTP 403).
   Their files were recovered from an earlier build. Rendering those games again
   fails until the links are replaced, but the existing files stay in place.

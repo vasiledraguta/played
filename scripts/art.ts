@@ -37,7 +37,7 @@ async function download(url: string) {
 }
 
 async function downloadFirst(urls: string[]) {
-  let failure: unknown;
+  let failure: unknown = new Error("No image link");
   for (const url of urls) {
     try {
       return await download(url);
@@ -46,10 +46,6 @@ async function downloadFirst(urls: string[]) {
     }
   }
   throw failure;
-}
-
-function isNotFound(error: unknown) {
-  return error instanceof Error && error.message.startsWith("HTTP 404");
 }
 
 async function exists(file: string) {
@@ -79,9 +75,7 @@ for (const game of games) {
     const source = pieceSource(piece);
     wanted.add(key);
     const entry = lock[key];
-    const current =
-      entry?.source === source &&
-      (entry.missing || (await exists(artFile(key))));
+    const current = entry?.source === source && (await exists(artFile(key)));
     if (only.size ? only.has(game.id) : !current) {
       jobs.push({ key, piece, source });
     }
@@ -96,18 +90,14 @@ async function worker() {
   while (next < jobs.length) {
     const { key, piece, source } = jobs[next++];
     try {
-      const image = await piece.render(await downloadFirst(piece.urls));
+      const sources = await Promise.all(piece.sources.map(downloadFirst));
+      const image = await piece.render(...sources);
       const file = artFile(key);
       await mkdir(dirname(file), { recursive: true });
       await writeFile(file, image);
       lock[key] = { source };
       written++;
     } catch (error) {
-      if (piece.optional && isNotFound(error)) {
-        await rm(artFile(key), { force: true });
-        lock[key] = { source, missing: true };
-        continue;
-      }
       failures.push(
         `${key}: ${error instanceof Error ? error.message : error}`
       );
