@@ -1,4 +1,4 @@
-import type { CaseItem } from "@draguta/game-case";
+import type { CaseItem } from "@draguta/keepcase";
 import type { ShelfGame } from "@/lib/games";
 
 export function toCaseItem(game: ShelfGame): CaseItem {

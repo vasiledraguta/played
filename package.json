@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "@draguta/game-case": "file:../game-case/draguta-game-case-0.1.0.tgz",
+    "@draguta/keepcase": "^0.1.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "tailwindcss": "^4.3.5"

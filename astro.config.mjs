@@ -4,8 +4,6 @@ import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-import noteEditor from "./src/integrations/noteEditor.ts";
-
 // https://astro.build/config
 export default defineConfig({
   site: "https://played.draguta.dev",
@@ -14,7 +12,7 @@ export default defineConfig({
     enabled: true,
     placement: "bottom-right",
   },
-  integrations: [sitemap(), noteEditor()],
+  integrations: [sitemap()],
 
   fonts: [
     {
@@ -57,15 +55,6 @@ export default defineConfig({
         "Consolas",
         "monospace",
       ],
-    },
-    {
-      provider: fontProviders.google(),
-      name: "Caveat",
-      cssVariable: "--font-hand",
-      weights: ["500"],
-      styles: ["normal"],
-      subsets: ["latin", "latin-ext"],
-      fallbacks: ["cursive"],
     },
   ],
 
