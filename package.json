@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "art": "bun scripts/art.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
@@ -17,7 +18,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "@draguta/keepcase": "^0.1.0",
+    "@draguta/keepcase": "^0.1.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "tailwindcss": "^4.3.5"

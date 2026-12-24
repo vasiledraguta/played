@@ -204,8 +204,6 @@
   border-radius: 3px;
   cursor: pointer;
   background:
-    var(--logos) calc(var(--i) * var(--spine-w) * -1) bottom /
-      calc(var(--sprite-count) * var(--spine-w)) 100% no-repeat,
     var(--sprite) calc(var(--i) * var(--spine-w) * -1) bottom /
       calc(var(--sprite-count) * var(--spine-w)) 100% no-repeat,
     var(--spine);
@@ -264,24 +262,6 @@
   }
 }
 
-[data-game-shelf] .shelf-spine-title {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  padding: var(--spine-pad) 0;
-  overflow: hidden;
-  writing-mode: vertical-rl;
-  color: var(--ink-light);
-  font-family: var(--font-sans);
-  font-size: var(--spine-font);
-  font-weight: 600;
-  line-height: var(--spine-w);
-  letter-spacing: calc(1em / var(--spine-tracking));
-  text-shadow:
-    0 0 2px rgb(0 0 0 / 0.7),
-    0 1px 4px rgb(0 0 0 / 0.5);
-  text-align: center;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
+[data-game-viewer] .keepcase-stage:focus-visible {
+  outline: none;
 }

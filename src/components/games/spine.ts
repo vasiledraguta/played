@@ -2,8 +2,6 @@ export const SPINE = {
   width: 22,
   height: 294,
   border: 3,
-  pad: 14,
-  tracking: 12,
 };
 
 export const SPINE_LIGHT: [number, string][] = [
@@ -16,13 +14,3 @@ export const SPINE_LIGHT: [number, string][] = [
   [82, "rgb(0 0 0 / 0.12)"],
   [100, "rgb(0 0 0 / 0.5)"],
 ];
-
-export const SPINE_ART = {
-  scale: 2,
-  focus: 0.14,
-  zoom: 1.4,
-  logoScale: 3,
-  logoInset: 6,
-};
-
-export const SPINE_INK = { light: "#f2ecdf" };

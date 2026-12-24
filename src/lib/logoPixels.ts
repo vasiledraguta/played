@@ -1,6 +1,6 @@
 import { hsv } from "./colour/hsv";
 
-export const SOLID_ALPHA = 230;
+const SOLID_ALPHA = 230;
 const GLOW_SHARE = 0.5;
 
 export function luma(pixels: Buffer, i: number) {
@@ -13,11 +13,11 @@ export function saturation(pixels: Buffer, i: number) {
   return hsv([pixels[i], pixels[i + 1], pixels[i + 2]]).s;
 }
 
-export function isNeutralDark(pixels: Buffer, i: number) {
+function isNeutralDark(pixels: Buffer, i: number) {
   return saturation(pixels, i) < 0.25 && luma(pixels, i) < 0.3;
 }
 
-export function clearPixels(pixels: Buffer, only: (i: number) => boolean) {
+function clearPixels(pixels: Buffer, only: (i: number) => boolean) {
   for (let i = 0; i < pixels.length; i += 4) {
     if (pixels[i + 3] > 0 && only(i)) pixels[i + 3] = 0;
   }

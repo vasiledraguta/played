@@ -1,32 +1,21 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { getImage } from "astro:assets";
+import { artUrl } from "@/lib/art/urls";
 
 export const getStaticPaths = (async () => {
   const games = await getCollection("games");
   return games.map((game) => ({ params: { id: game.id }, props: { game } }));
 }) satisfies GetStaticPaths;
 
-export const GET: APIRoute<{ game: CollectionEntry<"games"> }> = async ({
+export const GET: APIRoute<{ game: CollectionEntry<"games"> }> = ({
   props,
 }) => {
-  const { blurb, developer, publisher, shots } = props.game.data;
-  const images = await Promise.all(
-    shots.map((src) =>
-      getImage({
-        src,
-        width: 800,
-        height: 450,
-        fit: "cover",
-        format: "webp",
-        quality: 78,
-      })
-    )
-  );
+  const { id, data } = props.game;
+  const { blurb, developer, publisher, shots } = data;
   return Response.json({
     blurb,
     developer,
     publisher,
-    shots: images.map((image) => image.src),
+    shots: shots.map((_, i) => artUrl(id, `shot-${i + 1}`)),
   });
 };

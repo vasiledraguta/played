@@ -29,3 +29,6 @@ todo.md
 # cloudflare
 .wrangler/
 .dev.vars*
+
+# downloaded artwork originals
+.cache/

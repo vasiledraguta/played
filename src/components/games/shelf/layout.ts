@@ -4,7 +4,10 @@ export const COLUMNS = 2;
 const MAX_BAY = 23;
 const TARGET_ASPECT = 1.5;
 const PAGE_GUTTER = 32;
+const PAGE_CHROME = 215;
 const NARROW = 600;
+
+export const GROWTH = { from: 1800, limit: 1.6 };
 
 export const FRAME = {
   head: 10,
@@ -63,5 +66,6 @@ export function layoutShelf<T>(games: T[]) {
     games.slice(i * size, (i + 1) * size)
   );
   const wide = wideBreakpoint(size);
-  return { size, bays, wide };
+  const tall = furnitureHeight(rows) + PAGE_CHROME;
+  return { size, bays, wide, tall };
 }

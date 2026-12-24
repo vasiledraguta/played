@@ -6,7 +6,7 @@
       "name": "played",
       "dependencies": {
         "@astrojs/sitemap": "^3.7.6",
-        "@draguta/keepcase": "^0.1.0",
+        "@draguta/keepcase": "^0.1.1",
         "@tailwindcss/vite": "^4.3.5",
         "astro": "^7.4.13",
         "tailwindcss": "^4.3.5",
@@ -122,7 +122,7 @@
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
 
-    "@draguta/keepcase": ["@draguta/keepcase@0.1.0", "", { "dependencies": { "three": "^0.187.0" } }, "sha512-tz7EvMynuJBFZlk06kpsM6f8Wcvt19v+DDoZJNGJfmzFgoZ+ZM5MVbUOirmFrP8OD1PUcWYDa8UtxCBplR2p3Q=="],
+    "@draguta/keepcase": ["@draguta/keepcase@0.1.1", "", { "dependencies": { "three": "^0.187.0" } }, "sha512-IQX5906+wQhl6tLg84p0yKST7NW4xDnYFp85D+vluhlnMHpJkUUPzFA/zkIuF45d7KSBcpLe0heuze+5+aMrmA=="],
 
     "@emmetio/abbreviation": ["@emmetio/abbreviation@2.3.3", "", { "dependencies": { "@emmetio/scanner": "^1.0.4" } }, "sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA=="],
 
