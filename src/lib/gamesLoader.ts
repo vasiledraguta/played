@@ -1,16 +1,15 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { Loader } from "astro/loaders";
-import {
-  extractPalette,
-  FALLBACK_COLORS,
-  type SpineColors,
-} from "./colour/palette";
+import { artFile, LOCK_FILE } from "./art/lock";
+import type { ArtSources } from "./art/pieces";
+import { extractPalette, type SpineColors } from "./colour/palette";
 import { INKS, pickInk, type InkName } from "./colour/ink";
 import { logoHue, renderDiscLogo } from "./disc";
-import { fetchFirstImage, logoUrls, spineArt } from "./spineArt";
+import { scannedSpineArt, spineArt } from "./spineArt";
 
-const VERSION = 26;
+const VERSION = 27;
 const CONCURRENCY = 8;
 
 type Measured = SpineColors & {
@@ -19,41 +18,54 @@ type Measured = SpineColors & {
   discInk: string;
   discLogo?: string;
 };
-type RawGame = {
-  id: string;
-  cover: string;
-  logo?: string;
-  ink?: string;
-};
+type RawGame = ArtSources & { ink?: string };
 
 function inkOverride(raw: RawGame) {
   return raw.ink && raw.ink in INKS ? (raw.ink as InkName) : undefined;
 }
 
-async function measure(raw: RawGame): Promise<Measured> {
-  const override = inkOverride(raw);
-  const res = await fetch(raw.cover).catch(() => null);
-  if (!res?.ok) {
-    return { ...FALLBACK_COLORS, discInk: INKS[override ?? "black"] };
+async function readArt(raw: RawGame) {
+  const read = (piece: string) =>
+    readFile(artFile(`${raw.id}/${piece}`)).catch(() => null);
+  const [cover, logo, spine] = await Promise.all([
+    read("cover"),
+    read("logo"),
+    raw.spine ? read("spine") : null,
+  ]);
+  if (!cover || (raw.logo && !logo) || (raw.spine && !spine)) {
+    throw new Error(`Artwork missing for "${raw.id}". Run "bun run art".`);
   }
-  const cover = Buffer.from(await res.arrayBuffer());
-  const [colors, logo] = await Promise.all([
+  return { cover, logo, spine };
+}
+
+type LocalArt = Awaited<ReturnType<typeof readArt>>;
+
+function artHash({ cover, logo, spine }: LocalArt) {
+  const hash = createHash("sha1");
+  for (const image of [cover, logo, spine]) {
+    hash.update("\0");
+    if (image) hash.update(image);
+  }
+  return hash.digest("hex");
+}
+
+async function measure(
+  raw: RawGame,
+  { cover, logo, spine }: LocalArt
+): Promise<Measured> {
+  const [colors, hue, generated, discLogo] = await Promise.all([
     extractPalette(cover),
-    fetchFirstImage(logoUrls(raw.cover, raw.logo)),
-  ]);
-  const [spine, hue] = await Promise.all([
-    spineArt(cover, logo).catch(() => null),
     logo ? logoHue(logo).catch(() => null) : null,
+    spine
+      ? scannedSpineArt(spine).then((art) => ({ art, logo: undefined }))
+      : spineArt(cover, logo).catch(() => null),
+    logo && !raw.disc ? renderDiscLogo(logo).catch(() => undefined) : undefined,
   ]);
-  const ink = pickInk(hue, colors.color, override);
-  const discLogo = logo
-    ? await renderDiscLogo(logo).catch(() => undefined)
-    : undefined;
   return {
     ...colors,
-    art: spine?.art,
-    logoArt: spine?.logo,
-    discInk: INKS[ink],
+    art: generated?.art,
+    logoArt: generated?.logo,
+    discInk: INKS[pickInk(hue, colors.color, inkOverride(raw))],
     discLogo,
   };
 }
@@ -95,7 +107,13 @@ export function gamesLoader(path: string): Loader {
         let measured = 0;
 
         await runPool(list, CONCURRENCY, async (raw, order) => {
-          const source = [VERSION, raw.cover, raw.logo, raw.ink].join(":");
+          const local = await readArt(raw);
+          const source = [
+            VERSION,
+            artHash(local),
+            raw.ink,
+            Boolean(raw.disc),
+          ].join(":");
           const digest = generateDigest({ ...raw, order, source, format: 2 });
           const sourceKey = `source:${raw.id}`;
           const existing = store.get(raw.id);
@@ -112,7 +130,7 @@ export function gamesLoader(path: string): Loader {
               discLogo: cached.discLogo,
             };
           } else {
-            spine = await measure(raw);
+            spine = await measure(raw, local);
             measured++;
           }
 
@@ -143,9 +161,10 @@ export function gamesLoader(path: string): Loader {
       };
 
       await sync();
-      watcher?.add(file);
+      watcher?.add([file, LOCK_FILE]);
       watcher?.on("change", (changed) => {
-        if (changed === file) void sync();
+        if (changed !== file && changed !== LOCK_FILE) return;
+        sync().catch((error) => logger.error(String(error)));
       });
     },
   };

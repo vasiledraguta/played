@@ -10,6 +10,8 @@ const games = defineCollection({
     year: z.number().int(),
     cover: z.url(),
     logo: z.url().optional(),
+    spine: z.url().optional(),
+    disc: z.object({ url: z.url(), hub: z.number() }).optional(),
     art: z.string().optional(),
     logoArt: z.string().optional(),
     blurb: z.string().optional(),

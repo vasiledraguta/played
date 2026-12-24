@@ -3,31 +3,6 @@ import { SPINE_ART } from "@/components/games/spine";
 import { clearGlow, saturation } from "../logoPixels";
 import { LOGO_HEIGHT, LOGO_WIDTH } from "./dimensions";
 
-const STEAM_APP = /\/steam\/apps\/(\d+)\//;
-
-export function logoUrls(cover: string, logo?: string) {
-  if (logo) return [logo];
-  const app = cover.match(STEAM_APP)?.[1];
-  if (!app) return [];
-  const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${app}`;
-  return [`${base}/logo_2x.png`, `${base}/logo.png`];
-}
-
-async function fetchImage(url: string) {
-  const res = await fetch(url).catch(() => null);
-  const type = res?.headers.get("content-type") ?? "";
-  if (!res?.ok || !type.startsWith("image/")) return null;
-  return Buffer.from(await res.arrayBuffer());
-}
-
-export async function fetchFirstImage(urls: string[]) {
-  for (const url of urls) {
-    const image = await fetchImage(url);
-    if (image) return image;
-  }
-  return null;
-}
-
 function measureLogoTone(data: Buffer) {
   let weight = 0;
   let light = 0;

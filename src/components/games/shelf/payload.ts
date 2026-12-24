@@ -24,8 +24,11 @@ export function serializeShelfPayload(games: ShelfGame[]) {
         color,
         tone,
         font,
+        spineScan,
         ink,
         disc,
+        discScan,
+        hub,
         developer,
         publisher,
       }) => ({
@@ -37,8 +40,11 @@ export function serializeShelfPayload(games: ShelfGame[]) {
         color,
         tone,
         font,
+        spineScan,
         ink,
         disc,
+        discScan,
+        hub,
         developer,
         publisher,
       })

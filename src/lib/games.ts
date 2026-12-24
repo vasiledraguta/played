@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { getImage } from "astro:assets";
+import { artUrl } from "./art/urls";
 
 const TITLE_SPACE = 206;
 const GLYPH = 0.8;
@@ -35,35 +35,26 @@ export async function getGames() {
   const entries = await sortedGames();
   const sprite = spriteUrl("/spines.webp", entries, (data) => data.art);
   const logos = spriteUrl("/logos.webp", entries, (data) => data.logoArt);
-  return Promise.all(
-    entries.map(async ({ id, data }, index) => {
-      const cover = await getImage({
-        src: data.cover,
-        width: 720,
-        height: 1008,
-        fit: "contain",
-        format: "webp",
-        quality: 82,
-      });
-      return {
-        id,
-        title: data.title,
-        sprite,
-        logos,
-        index,
-        hasLogo: Boolean(data.logoArt),
-        meta: String(data.year),
-        cover: cover.src,
-        color: data.color,
-        tone: data.tone,
-        font: spineFont(data.title),
-        ink: data.discInk,
-        disc: discUrl(id, data.discLogo),
-        developer: data.developer ?? "",
-        publisher: data.publisher ?? "",
-      };
-    })
-  );
+  return entries.map(({ id, data }, index) => ({
+    id,
+    title: data.title,
+    sprite,
+    logos,
+    index,
+    hasLogo: Boolean(data.logoArt || data.spine),
+    meta: String(data.year),
+    cover: artUrl(id, "cover"),
+    color: data.color,
+    tone: data.tone,
+    font: spineFont(data.title),
+    spineScan: data.spine ? artUrl(id, "spine") : "",
+    ink: data.discInk,
+    disc: discUrl(id, data.discLogo),
+    discScan: data.disc ? artUrl(id, "disc") : "",
+    hub: data.disc?.hub,
+    developer: data.developer ?? "",
+    publisher: data.publisher ?? "",
+  }));
 }
 
 export type ShelfGame = Awaited<ReturnType<typeof getGames>>[number];

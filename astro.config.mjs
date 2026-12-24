@@ -58,18 +58,6 @@ export default defineConfig({
     },
   ],
 
-  image: {
-    domains: [
-      "shared.akamai.steamstatic.com",
-      "upload.wikimedia.org",
-      "cdn2.unrealengine.com",
-      "store-images.s-microsoft.com",
-      "image.api.playstation.com",
-      "gmedia.playstation.com",
-      "static.wikia.nocookie.net",
-    ],
-  },
-
   vite: {
     plugins: [tailwindcss()],
   },
