@@ -1,11 +1,5 @@
+import type { AttachedCases } from "@draguta/game-case/dialog";
 import { NOTE_COLS, NOTE_ROWS, NOTES_ROUTE, wrapNote } from "@/lib/notes";
-import {
-  loadBack,
-  setNote,
-  subscribeBack,
-} from "@/components/games/backDetails";
-import { loadHand } from "@/components/games/fonts";
-import { VIEWER_GAME_EVENT } from "@/components/games/events";
 import { applyNoteEdit } from "./edit";
 
 type Status =
@@ -14,10 +8,12 @@ type Status =
   | { kind: "full" }
   | { kind: "error"; message: string };
 
-function initNoteEditor() {
-  const root = document.querySelector<HTMLElement>("[data-note-editor]");
-  const dialog = root?.closest("dialog");
-  if (!root || !dialog) return;
+export function createNoteEditor(
+  dialog: HTMLDialogElement,
+  cases: AttachedCases
+) {
+  const root = dialog.querySelector<HTMLElement>("[data-note-editor]");
+  if (!root) return;
 
   const openButton = root.querySelector<HTMLButtonElement>("[data-note-open]")!;
   const form = root.querySelector<HTMLFormElement>("[data-note-form]")!;
@@ -28,6 +24,11 @@ function initNoteEditor() {
   const cancelButton =
     root.querySelector<HTMLButtonElement>("[data-note-cancel]")!;
   const statusLine = root.querySelector<HTMLElement>("[data-note-status]")!;
+
+  const loadHand = () =>
+    document.fonts
+      .load(`500 64px ${getComputedStyle(field).fontFamily}`)
+      .catch(() => null);
 
   let id: string | null = null;
   let note = "";
@@ -87,7 +88,7 @@ function initNoteEditor() {
       root.hidden = true;
       return;
     }
-    void Promise.all([loadHand(), loadBack(next)]).then(([, details]) => {
+    void Promise.all([loadHand(), cases.details(next)]).then(([, details]) => {
       if (id !== next) return;
       note = details.note ?? "";
       render();
@@ -111,8 +112,10 @@ function initNoteEditor() {
         error?: string;
       };
       if (!res.ok) throw new Error(body.error ?? `failed with ${res.status}`);
-      setNote(target, body.note ?? undefined);
-      if (id === target) close();
+      cases.setNote(target, body.note ?? undefined);
+      if (id !== target) return;
+      note = body.note ?? "";
+      close();
     } catch (error) {
       if (id !== target) return;
       status = { kind: "error", message: (error as Error).message };
@@ -170,16 +173,5 @@ function initNoteEditor() {
   removeButton.addEventListener("click", () => void save(null));
   cancelButton.addEventListener("click", close);
 
-  subscribeBack((changedId, nextNote) => {
-    if (changedId !== id) return;
-    const next = nextNote ?? "";
-    if (next === note) return;
-    note = next;
-    render();
-  });
-  dialog.addEventListener(VIEWER_GAME_EVENT, (event) => {
-    show((event as CustomEvent<string | null>).detail);
-  });
+  return { show };
 }
-
-initNoteEditor();
