@@ -1,6 +1,6 @@
 ---
+import "@draguta/keepcase/styles.css";
 import "./shelf/shelf.css";
-import "./shelf/viewer.css";
 import type { ShelfGame } from "@/lib/games";
 import { layoutShelf } from "./shelf/layout";
 import { serializeShelfPayload } from "./shelf/payload";
@@ -12,9 +12,6 @@ interface Props {
 const { games } = Astro.props;
 const { bays } = layoutShelf(games);
 const shelfPayload = serializeShelfPayload(games);
-const NoteEditor = import.meta.env.DEV
-  ? (await import("./NoteEditor.astro")).default
-  : null;
 ---
 
 <div class="shelf-stage">
@@ -55,15 +52,8 @@ const NoteEditor = import.meta.env.DEV
 </div>
 
 <script type="application/json" data-shelf-games set:html={shelfPayload} />
-<dialog class="game-viewer" data-game-viewer>
-  <div class="game-viewer-root" data-viewer-root>
-    {NoteEditor && <NoteEditor />}
-  </div>
-  <button
-    type="button"
-    class="game-viewer-close link-item tap"
-    data-viewer-close
-  >
+<dialog data-game-viewer>
+  <button type="button" class="link-item tap" data-case-close>
     close
   </button>
 </dialog>

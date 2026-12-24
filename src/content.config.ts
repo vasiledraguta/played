@@ -13,7 +13,6 @@ const games = defineCollection({
     art: z.string().optional(),
     logoArt: z.string().optional(),
     blurb: z.string().optional(),
-    note: z.string().optional(),
     developer: z.string().optional(),
     publisher: z.string().optional(),
     shots: z.array(z.url()).default([]),

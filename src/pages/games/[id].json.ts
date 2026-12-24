@@ -10,7 +10,7 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute<{ game: CollectionEntry<"games"> }> = async ({
   props,
 }) => {
-  const { blurb, note, developer, publisher, shots } = props.game.data;
+  const { blurb, developer, publisher, shots } = props.game.data;
   const images = await Promise.all(
     shots.map((src) =>
       getImage({
@@ -25,7 +25,6 @@ export const GET: APIRoute<{ game: CollectionEntry<"games"> }> = async ({
   );
   return Response.json({
     blurb,
-    note,
     developer,
     publisher,
     shots: images.map((image) => image.src),

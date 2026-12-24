@@ -285,8 +285,3 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-
-[data-game-shelf] .shelf-spine.lifted-out {
-  visibility: hidden;
-  transition: none;
-}
