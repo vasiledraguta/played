@@ -5,6 +5,11 @@
     "year": 1997,
     "cover": "https://upload.wikimedia.org/wikipedia/en/7/7d/Tekken_3_flyer.jpg",
     "logo": "https://cdn2.steamgriddb.com/logo/2b8bdd1adeadb65e0e59e66d5fd1ab30.png",
+    "spine": "https://images.launchbox-app.com/r2_98204957-9784-4020-8ea7-78ed5a443ed1.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_0c68270d-1477-4dbd-9178-7df42511a018.png",
+      "hub": 0.2
+    },
     "blurb": "Tekken 3 is a 1997 fighting game developed and published by Namco. It is the third installment in the Tekken series and the first game built on the Namco System 12 arcade hardware.",
     "developer": "Namco",
     "publisher": "Namco",
@@ -20,6 +25,11 @@
     "title": "Counter-Strike",
     "year": 2000,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_6582275b-2ead-40d8-b4f8-4eb26ec66f9e.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/8d46330c-b695-4c9b-a022-924e008307dd.png",
+      "hub": 0.29
+    },
     "blurb": "Play the world's number 1 online action game. Engage in an incredibly realistic brand of terrorist warfare in this wildly popular team-based game. Ally with teammates to complete strategic missions. Take out enemy sites. Rescue hostages. Your role affects your team's success. Your team's success affects your role.",
     "developer": "Valve",
     "publisher": "Valve",
@@ -66,6 +76,11 @@
     "title": "Mafia",
     "year": 2002,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/40990/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/dc3edaf0-0946-47f0-a440-ed7a2b04b9c5.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/3a6da428-55f3-4985-9391-f673ee436a73.png",
+      "hub": 0.2
+    },
     "blurb": "It’s 1930. After an inadvertent brush with the mafia, cabdriver Tommy Angelo is reluctantly thrust into the world of organized crime. Initially, he is uneasy about falling in with the Salieri family, but soon the rewards become too big to ignore.",
     "developer": "Illusion Softworks",
     "publisher": "2K",
@@ -81,6 +96,11 @@
     "title": "Mafia II",
     "year": 2010,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/50130/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/a6f01014-6710-43ff-85c4-bb227b58a419.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/c323b28e-62f4-41df-a0c9-c988e850b01d.png",
+      "hub": 0.2
+    },
     "blurb": "Vito Scaletta has started to make a name for himself on the streets of Empire Bay as someone who can be trusted to get a job done. Together with his buddy Joe, he is working to prove himself to the Mafia, quickly escalating up the family ladder with crimes of larger reward, status and consequence… the life as a wise guy isn’t quite as...",
     "developer": "2K Czech",
     "publisher": "2K",
@@ -112,6 +132,11 @@
     "year": 2003,
     "cover": "https://upload.wikimedia.org/wikipedia/en/5/52/Need_for_Speed_Underground_cover.jpg",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/NFSU.svg/1280px-NFSU.svg.png",
+    "spine": "https://images.launchbox-app.com/c3e4dfe3-5c6f-4e7b-a8aa-d7264a249bb2.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/cd757b59-bfed-4aec-93da-d0c3b8c8f6e1.png",
+      "hub": 0.2
+    },
     "blurb": "Need for Speed: Underground is a 2003 racing video game and the seventh installment in the Need for Speed series following Hot Pursuit 2 (2002). It was developed by EA Black Box and published by Electronic Arts.",
     "developer": "EA Black Box",
     "publisher": "Electronic Arts",
@@ -128,6 +153,11 @@
     "year": 2004,
     "cover": "https://upload.wikimedia.org/wikipedia/en/1/10/Nfsu2-win-cover.jpg",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/NFSU2.svg/1280px-NFSU2.svg.png",
+    "spine": "https://images.launchbox-app.com/fe331254-fe44-4923-b999-ccb82324a277.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/043aff98-cf00-4e0e-a369-ea9459e893e6.png",
+      "hub": 0.2
+    },
     "blurb": "Need for Speed: Underground 2 is a 2004 racing video game developed by EA Black Box and published by Electronic Arts. It is the eighth installment in the Need for Speed series and the direct sequel to Need for Speed: Underground.",
     "developer": "EA Black Box",
     "publisher": "Electronic Arts",
@@ -144,6 +174,11 @@
     "year": 2005,
     "cover": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
     "logo": "https://cdn2.steamgriddb.com/logo/15d8fddbc12a7572e1001984365f8706.png",
+    "spine": "https://images.launchbox-app.com/a1cd5792-1b06-4e46-a781-5deda0349cb3.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/d1a409a4-d29b-4de3-b003-a5a981172b3c.png",
+      "hub": 0.2
+    },
     "blurb": "Need for Speed: Most Wanted is a 2005 racing video game, and the ninth installment in the Need for Speed series following Underground 2. Developed and published by Electronic Arts (EA), it was released in November 2005 for GameCube, PlayStation 2, Windows, Xbox, and Xbox 360 alongside two distinct versions for Nintendo DS and Game Boy Advance.",
     "developer": "EA Black Box",
     "publisher": "Electronic Arts",
@@ -160,6 +195,11 @@
     "year": 2006,
     "cover": "https://upload.wikimedia.org/wikipedia/en/a/a4/Need_for_Speed_Carbon_Game_Cover.jpg",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Logo_Need_for_Speed_Carbon_simple.svg/1280px-Logo_Need_for_Speed_Carbon_simple.svg.png",
+    "spine": "https://images.launchbox-app.com/570b577f-fbc8-4d11-9f72-d2cd87bdedfe.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/45218898-2c19-4f0b-b722-6b6c7b11813b.png",
+      "hub": 0.2
+    },
     "blurb": "Need for Speed: Carbon is a 2006 racing video game and the tenth installment in the Need for Speed series. Developed by EA Black Box, Rovio Mobile and published by Electronic Arts, it was released on October 31, 2006, for the PlayStation 2, Xbox, Xbox 360, GameCube, Windows, and Mac OS X, on November 17, 2006 as a launch title for the PlayStation 3, and November 19, 2006 as a launch title for the Wii and in 2008 for arcade cabinets.",
     "developer": "EA Black Box",
     "publisher": "Electronic Arts",
@@ -175,6 +215,7 @@
     "title": "NFS Payback",
     "year": 2017,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1262580/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_dbdca91b-0aa3-4244-b8ad-049abe453927.jpg",
     "blurb": "Set in the underworld of Fortune Valley, you and your crew were divided by betrayal and reunited by revenge to take down The House, a nefarious cartel that rules the city’s casinos, criminals and cops. In this corrupt gambler’s paradise, the stakes are high and The House always wins.",
     "developer": "Ghost Games",
     "publisher": "Electronic Arts",
@@ -191,6 +232,11 @@
     "year": 2005,
     "cover": "https://upload.wikimedia.org/wikipedia/en/a/a9/Ultimate_Spider-Man_boxart.jpg",
     "logo": "https://cdn2.steamgriddb.com/logo/739ba8f780c1b9a7bc5e17d61cb8cb41.png",
+    "spine": "https://images.launchbox-app.com/560f09c4-6de0-4f74-9d4f-b0e86e76f9e1.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/af1e3614-f4b4-44b8-aa87-6de7662f8b09.png",
+      "hub": 0.2
+    },
     "blurb": "Ultimate Spider-Man is a 2005 action-adventure game based on the Marvel Comics character Spider-Man and the comic book of the same name. The game was published by Activision for the Windows, GameCube, PlayStation 2, Xbox, Nintendo DS, and Game Boy Advance platforms.",
     "developer": "Treyarch",
     "publisher": "Activision",
@@ -207,6 +253,11 @@
     "year": 2010,
     "cover": "https://upload.wikimedia.org/wikipedia/en/b/b1/Spider-Man_Shattered_Dimensions_cover.jpg",
     "logo": "https://cdn2.steamgriddb.com/logo/8386fa112ba70c3f60b6907d3812bb9e.png",
+    "spine": "https://images.launchbox-app.com/29432c68-37c9-4567-8b83-f2d6194a2c8c.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/f61bd540-48a0-4efc-b8fb-619b9eabee6e.png",
+      "hub": 0.2
+    },
     "blurb": "Spider-Man: Shattered Dimensions is a 2010 action-adventure video game based on the Marvel Comics superhero Spider-Man, developed by Beenox and published by Activision. Players control four different versions of Spider-Man, each originating from a different universe in the Marvel Comics multiverse.",
     "developer": "Beenox",
     "publisher": "Activision",
@@ -222,6 +273,11 @@
     "title": "Marvel's Spider-Man",
     "year": 2018,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1817070/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/88bafc75-b0c7-4859-bb8e-e435e19bf1b4.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/c0a22763-d09c-4370-aa06-d0a8ae6069c3.png",
+      "hub": 0.2
+    },
     "blurb": "In Marvel’s Spider-Man Remastered, the worlds of Peter Parker and Spider-Man collide in an original action-packed story. Play as an experienced Peter Parker, fighting big crime and iconic villains in Marvel’s New York. Web-swing through vibrant neighborhoods and defeat villains with epic takedowns.",
     "developer": "Insomniac Games",
     "publisher": "PlayStation Publishing LLC",
@@ -237,6 +293,11 @@
     "title": "Spider-Man: Miles Morales",
     "year": 2020,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1817190/library_600x900.jpg",
+    "spine": "https://images.launchbox-app.com/c64190f4-e9b2-49d9-a68d-c1597761bc19.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_49b0d3f2-40c6-4155-b375-3ffd19387943.png",
+      "hub": 0.2
+    },
     "blurb": "After the events of Marvel’s Spider-Man Remastered, teenage Miles Morales is adjusting to his new home while following in the footsteps of his mentor, Peter Parker, as a new Spider-Man. When a fierce power struggle threatens to destroy his home, Miles must take up the mantle of Spider-Man and own it",
     "developer": "Insomniac Games",
     "publisher": "PlayStation Publishing LLC",
@@ -253,6 +314,11 @@
     "year": 2005,
     "cover": "https://upload.wikimedia.org/wikipedia/en/6/67/Madagascar_front.jpg",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Madagascar-logo1.svg/1280px-Madagascar-logo1.svg.png",
+    "spine": "https://images.launchbox-app.com/2cf92025-cf6b-4c96-9c15-535521994467.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/a85d4ea2-65f6-48a8-a586-b8c230579c25.png",
+      "hub": 0.2
+    },
     "blurb": "Madagascar is a 2005 platform game based on the animated film of the same name by Eric Darnell and Tom McGrath, produced by DreamWorks Animation. The game was released on May 24, 2005 in North America and on June 30, 2005 in Europe.",
     "developer": "Toys for Bob",
     "publisher": "Activision",
@@ -269,6 +335,11 @@
     "year": 2007,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15100/bad9ce55fafbd0f01c7236c5f082d291b3f5b54e/library_capsule_2x.jpg",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Assassin%27s_Creed_logo.svg/1280px-Assassin%27s_Creed_logo.svg.png",
+    "spine": "https://images.launchbox-app.com/485b969d-6ec3-44de-a685-1d212408547e.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/72d673cd-ccf1-44b8-b4e0-170d45871ce5.png",
+      "hub": 0.29
+    },
     "blurb": "Assassin's Creed is the next-gen game developed by Ubisoft Montreal that redefines the action genre. While other games claim to be next-gen with impressive graphics and physics, Assassin's Creed merges technology, game design, theme and emotions into a world where you instigate chaos and become a vulnerable, yet powerful, agent of...",
     "developer": "Ubisoft Montreal",
     "publisher": "Ubisoft",
@@ -284,6 +355,11 @@
     "title": "AC IV Black Flag",
     "year": 2013,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/311705e5-d763-4f1f-9f9b-2e5eb7895895.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/e727b36b-e93d-4732-a635-e40b868c8a94.png",
+      "hub": 0.29
+    },
     "blurb": "Discover Assassin's Creed IV Black Flag, the classic pirate action-adventure game from 2013. Command your ship, hunt Templars and carve your legend as Edward Kenway across the Caribbean's Golden Age of Piracy.",
     "developer": "Ubisoft Montreal",
     "publisher": "Ubisoft",
@@ -299,6 +375,11 @@
     "title": "AC Syndicate",
     "year": 2015,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/368500/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/f8b2667e-8261-4b74-99aa-4cadf892413b.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_ec27d329-7a91-4fe4-8cee-fdb63649a660.png",
+      "hub": 0.2
+    },
     "blurb": "London, 1868. Lead your underworld organization in the midst of the Industrial Revolution to break the corrupt stranglehold on the city in a visceral adventure filled with action, intrigue, and brutal combat.",
     "developer": "Ubisoft Quebec, in collaboration with Ubisoft Annecy, Bucharest, Kiev, Montreal, Montpellier, Shanghai, Singapore, Sofia, Toronto studios",
     "publisher": "Ubisoft",
@@ -314,6 +395,11 @@
     "title": "AC Mirage",
     "year": 2023,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3035570/60f638c4278782727586f112f9ef2e927c1463f2/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/837ec3ed-0082-48d1-a7c0-f39d6b196073.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_4e898ed2-eed8-456a-94f4-0442516da74e.png",
+      "hub": 0.2
+    },
     "blurb": "Become a deadly Master Assassin in this action-adventure game. Explore the streets of ninth-century Baghdad through the eyes of Basim. Take down your targets while seeking justice as part of the Hidden Ones.",
     "developer": "Ubisoft Bordeaux",
     "publisher": "Ubisoft",
@@ -329,6 +415,11 @@
     "title": "The Witcher",
     "year": 2007,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20900/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_c6410c24-0b66-42bc-9dc2-98466b1b1b63.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/ee116bfa-fe14-4dc0-a339-01bb018bc614.png",
+      "hub": 0.2
+    },
     "blurb": "Become The Witcher, Geralt of Rivia, a legendary monster slayer caught in a web of intrigue woven by forces vying for control of the world. Make difficult decisions and live with the consequences in a game that will immerse you in an extraordinary tale like no other.",
     "developer": "CD PROJEKT RED",
     "publisher": "CD PROJEKT RED",
@@ -344,6 +435,11 @@
     "title": "The Witcher 2 EE",
     "year": 2012,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_ba290635-cbd9-4fef-8756-90b3f3fb04f7.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/49dc8113-3d1b-4095-a98b-f9e9d9703f9c.png",
+      "hub": 0.29
+    },
     "blurb": "A time of untold chaos has come. Mighty forces clash behind the scenes in a struggle for power and influence. The Northern Kingdoms mobilize for war. But armies on the march are not enough to stop a bloody conspiracy...",
     "developer": "CD PROJEKT RED",
     "publisher": "CD PROJEKT RED",
@@ -359,6 +455,11 @@
     "title": "The Witcher 3",
     "year": 2015,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/dd1c19c4e41b120ddfa35734cc31f79254c25082/library_capsule_2x.jpg",
+    "spine": "https://images.launchbox-app.com/d801cad9-741f-4b40-8585-b08d2ab5122a.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_68673179-2bef-4e92-8e38-6041046427ed.png",
+      "hub": 0.2
+    },
     "blurb": "The Witcher 3: Wild Hunt — Remastered modernizes the acclaimed role-playing game with a range of upgrades and enhancements. Become monster slayer for hire Geralt of Rivia and journey across a dark fantasy open world in an epic quest to find your adopted daughter Ciri.",
     "developer": "CD PROJEKT RED",
     "publisher": "CD PROJEKT RED",
@@ -375,6 +476,10 @@
     "year": 2008,
     "cover": "https://store-images.s-microsoft.com/image/apps.32973.68307864442603829.676cbe70-1643-4bcc-a72b-f8ed4e2d4cc2.5e336f58-3ca7-4c6a-82b5-6d8fba10598d",
     "logo": "https://cdn2.steamgriddb.com/logo/6693a7aacb8a2e74c6f5fe91bc39864b.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/beccc08d-b49e-4e73-848e-191c35571186.png",
+      "hub": 0.2
+    },
     "blurb": "NARUTO: Ultimate Ninja STORM allows players to battle in full 3D across massive environments. Players will unleash powerful jutsu attacks, perform acrobatic evasive maneuvers and even run up walls. NARUTO: Ultimate Ninja STORM has been remastered in HD.",
     "developer": "CyberConnect2 Co. Ltd.",
     "publisher": "BANDAI NAMCO Entertainment",
@@ -391,6 +496,10 @@
     "year": 2010,
     "cover": "https://store-images.s-microsoft.com/image/apps.43481.64067754524243018.d7bc0a66-f726-4579-8fca-b263995efc44.74ecac3f-5818-41e2-aee0-7306502c07f4",
     "logo": "https://cdn2.steamgriddb.com/logo/0b36809566dc0773c43715990c1c1ebf.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/31a8bd7f-4313-49e3-9c4c-847037af0ef4.png",
+      "hub": 0.2
+    },
     "blurb": "NARUTO SHIPPUDEN: Ultimate Ninja STORM 2 is a tour de force of Naruto thrills and spills. Impressively faithful to the universe of the anime, the game takes players through the Shippuden story arc. Ultimate Ninja STORM 2 has been remastered in HD.",
     "developer": "CyberConnect2 Co. Ltd.",
     "publisher": "BANDAI NAMCO Entertainment",
@@ -406,6 +515,11 @@
     "title": "Spore",
     "year": 2008,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17390/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_f82f6c17-b868-420c-bbe4-08b317b46046.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_93dea377-1f63-4ac7-a6ea-64e0a631c9d0.png",
+      "hub": 0.2
+    },
     "blurb": "Be the architect of your own universe with Spore, an exciting single-player adventure. From Single Cell to Galactic God, evolve your creature in a universe of your own creations.",
     "developer": "Maxis",
     "publisher": "Electronic Arts",
@@ -422,6 +536,11 @@
     "year": 2009,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/35000/library_600x900_2x.jpg",
     "logo": "https://cdn2.steamgriddb.com/logo/4ed9508f25400a4f250343f3f2fcee60.png",
+    "spine": "https://images.launchbox-app.com/26f4d6f0-e3c0-4f45-9c5e-8bcf116bee44.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/5e334bd4-7d1d-4a71-af07-bc69242922fb.png",
+      "hub": 0.2
+    },
     "blurb": "Mini Ninjas is a game that combines furious action with stealth and exploration for an experience that appeals to a wide audience across age groups and preferences. It’s an action-adventure with a strong focus on allowing the player freedom to explore the world and has the depth to allow for very varied gameplay and approaches to getting...",
     "developer": "IO Interactive",
     "publisher": "Square Enix",
@@ -437,6 +556,10 @@
     "title": "Plants vs. Zombies",
     "year": 2009,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3590/library_600x900_2x.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/1fcd7669-9694-474c-b788-285633985afa.png",
+      "hub": 0.2
+    },
     "blurb": "Zombies are invading your home, and the only defense is your arsenal of plants! Armed with an alien nursery-worth of zombie-zapping plants like peashooters and cherry bombs, you'll need to think fast and plant faster to stop dozens of types of zombies dead in their tracks.",
     "developer": "PopCap Games, Inc.",
     "publisher": "PopCap Games, Inc.",
@@ -512,6 +635,11 @@
     "title": "Alice: Madness Returns",
     "year": 2011,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/19680/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_1d74cb07-00a1-4131-adba-442d6d3fa01a.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/4c1ab5da-96a4-4d55-b9b8-88ab5d5b9295.png",
+      "hub": 0.29
+    },
     "blurb": "Alice: Madness Returns is a third-person, single-player, action adventure platformer. Visit the grim reality of Victorian London and travel to the beautiful yet ghastly Wonderland to uncover the root of Alice's madness.",
     "developer": "Spicy Horse Games",
     "publisher": "Electronic Arts",
@@ -527,6 +655,11 @@
     "title": "LEGO Pirates of the Caribbean",
     "year": 2011,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/311770/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_c88d1a4b-497c-4787-8025-b0567d4be4b4.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_c97bf467-0808-40c9-9408-524255ac8070.png",
+      "hub": 0.29
+    },
     "blurb": "LEGO Pirates of the Caribbean: The Video Game is an action adventure game that brings the Pirates of the Caribbean world and all its colorful characters to life in LEGO Brick form. Players experience all the memorable scenes from all four films in the humorous and quirky LEGO Video Games style.",
     "developer": "Traveller's Tales",
     "publisher": "Disney",
@@ -542,6 +675,11 @@
     "title": "LEGO Marvel Super Heroes",
     "year": 2013,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_99a6841d-b2c6-46ef-97b8-46f8445c8caa.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_d689aa24-0102-4e79-a727-86cb9faac31f.png",
+      "hub": 0.29
+    },
     "blurb": "LEGO Marvel Super Heroes features an original story crossing the entire Marvel Universe. Players take control of Iron Man, Spider-Man, the Hulk, Captain America, Wolverine and many more Marvel characters as they unite to stop Loki and a host of other Marvel villains from assembling a super-weapon capable of destroying the world.",
     "developer": "Traveller's Tales",
     "publisher": "Warner Bros. Interactive Entertainment",
@@ -557,6 +695,11 @@
     "title": "Portal 2",
     "year": 2011,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/8435cadb-c23b-4303-b8c6-a15796aa6d1d.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/ab7faaf1-4a96-4eb2-86ae-02942ea68ac0.png",
+      "hub": 0.29
+    },
     "blurb": "The \"Perpetual Testing Initiative\" has been expanded to allow you to design co-op puzzles for you and your friends!",
     "developer": "Valve",
     "publisher": "Valve",
@@ -572,6 +715,11 @@
     "title": "Terraria",
     "year": 2011,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_33eaa4fb-a8c8-49ee-b400-dbdc2af1e76a.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_017ff9de-cd5e-4ed3-bf5c-ec02d838a367.png",
+      "hub": 0.29
+    },
     "blurb": "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. Four Pack also available!",
     "developer": "Re-Logic",
     "publisher": "Re-Logic",
@@ -587,6 +735,11 @@
     "title": "Far Cry 3",
     "year": 2012,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220240/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_09f98846-c2d8-4f5c-b1e0-72a24942b12d.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_354d6f5a-0c61-4ed6-a5f0-f09059893d62.png",
+      "hub": 0.29
+    },
     "blurb": "Stranded on the Rook Islands as Jason Brody, fight your way through a lawless tropical open world using a powerful arsenal to save your friends and escape the madness of this acclaimed visceral FPS.",
     "developer": "Ubisoft Montreal, Massive Entertainment, and Ubisoft Shanghai",
     "publisher": "Ubisoft",
@@ -602,6 +755,11 @@
     "title": "Far Cry 4",
     "year": 2014,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/298110/969e351930dfd526bfb5f52ce0e06ff7244c9f71/library_capsule_2x.jpg",
+    "spine": "https://images.launchbox-app.com/acb33240-12f5-4c7c-9690-37f8d51f58f5.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/af2d31c1-dd50-4b2c-9449-83188f3cdef3.png",
+      "hub": 0.2
+    },
     "blurb": "Fight to liberate a war-torn Himalayan region in this open world FPS. Wield a deadly arsenal, dominate land and sky with gyrocopters and war elephants, and take on enemy territory solo or in co-op.",
     "developer": "Ubisoft Montreal, Red Storm, Shanghai, Toronto, Kiev",
     "publisher": "Ubisoft",
@@ -617,6 +775,11 @@
     "title": "Far Cry 5",
     "year": 2018,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/552520/17a8fde1e04966697669485d53f4c03d0afb7efd/library_capsule_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_07c67dd9-aa04-473a-9b68-4c53bb5cff7a.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/66819ad9-52f7-4d84-bada-6c1bc5fa3a67.png",
+      "hub": 0.2
+    },
     "blurb": "Fight a fanatical cult in this open world FPS. Engage in intense combat, free hostile territory, recruit loyal followers and animal allies, and liberate Hope County solo or in full 2-player co-op.",
     "developer": "Ubisoft Montreal",
     "publisher": "Ubisoft",
@@ -632,6 +795,11 @@
     "title": "Far Cry New Dawn",
     "year": 2019,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/939960/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_a39a2fb7-2cff-4f4d-bd37-ec9a0cbc4514.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/8fcc7d5e-5e60-4846-bf21-6d8e30dcc628.png",
+      "hub": 0.2
+    },
     "blurb": "Dive into a transformed vibrant post-apocalyptic Hope County, Montana, 17 years after a global nuclear catastrophe. Lead the fight against the Highwaymen, as they seek to take over the last remaining resources.",
     "developer": "Ubisoft Montreal",
     "publisher": "Ubisoft",
@@ -647,6 +815,11 @@
     "title": "Far Cry 6",
     "year": 2021,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2369390/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_b4071128-5d4e-4438-9d15-7f77a970d129.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_b8ad7e26-d887-464a-b42c-b188cd75ada3.png",
+      "hub": 0.2
+    },
     "blurb": "Lead the revolution in this first-person open world guerrilla shooter. Fight with improvised weapons, travel however you can, and build your rebel network to take down Castillo's regime.",
     "developer": "Ubisoft Toronto",
     "publisher": "Ubisoft",
@@ -663,6 +836,11 @@
     "year": 2012,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/202170/library_600x900_2x.jpg",
     "logo": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/307690/logo_2x.png",
+    "spine": "https://images.launchbox-app.com/e0a9a99c-c693-4211-a2dd-bd09604f4c36.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/305c0e2f-dd44-45a1-95d4-a7b174cdb00b.png",
+      "hub": 0.2
+    },
     "blurb": "As Wei Shen, an undercover cop trying to take down the Triads, you'll have to fight your way up the organization without blowing your cover.",
     "developer": "United Front Games",
     "publisher": "Square Enix",
@@ -679,6 +857,11 @@
     "year": 2013,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/library_600x900_2x.jpg",
     "logo": "https://cdn2.steamgriddb.com/logo/dcae238b96cc21b0fd4a1d37ec177a4c.png",
+    "spine": "https://images.launchbox-app.com/47a4a7e0-a7e5-4dd2-b82b-fac7a8e0a768.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/01015b39-a59e-41a3-a534-6c44b434761f.png",
+      "hub": 0.2
+    },
     "blurb": "Grand Theft Auto V for PC offers players the option to explore the award-winning world of Los Santos and Blaine County in resolutions of up to 4k and beyond, as well as the chance to experience the game running at 60 frames per second.",
     "developer": "Rockstar North",
     "publisher": "Rockstar Games",
@@ -759,6 +942,10 @@
     "year": 2014,
     "cover": "https://store-images.s-microsoft.com/image/apps.21583.67782007406480608.f95cf8b4-b19c-4e96-8495-9f3639b5d8b9.40740cef-27d1-43da-a948-a415526df092",
     "logo": "https://cdn2.steamgriddb.com/logo/f2a5e3992379aff98f056365b14be2e4.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_1a7c2246-35ac-4ba5-b81a-ce2554caff6c.png",
+      "hub": 0.2
+    },
     "blurb": "MURDERED: SOUL SUSPECT takes players into a whole new realm of mystery where the case is personal and the clues just out of reach, challenging gamers to solve the hardest case of all… their own murder.",
     "developer": "Airtight Games",
     "publisher": "Square Enix",
@@ -774,6 +961,11 @@
     "title": "South Park: The Stick of Truth",
     "year": 2014,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/213670/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/4918f5d7-5f4b-4e4b-a0f1-d18146b64ded.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/cc23443c-40ef-47f1-96f5-344245fe7d2b.png",
+      "hub": 0.29
+    },
     "blurb": "From the perilous battlefields of the fourth-grade playground, a young hero will rise, destined to be South Park’s savior. From the creators of South Park, Trey Parker and Matt Stone, comes an epic quest to become… cool. Introducing South Park: The Stick of Truth.For a thousand years, the battle has been waged.",
     "developer": "Obsidian Entertainment",
     "publisher": "Ubisoft",
@@ -805,6 +997,11 @@
     "title": "Dying Light",
     "year": 2015,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239140/b962a5213054357b157b0fe45bf9db41b5739886/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_df417968-1783-4cf5-8b19-d18875f282f7.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_f5060b31-4da8-41d2-a805-e486c534daf4.png",
+      "hub": 0.2
+    },
     "blurb": "First-person action survival game set in a post-apocalyptic open world overrun by flesh-hungry zombies. Roam a city devastated by a mysterious virus epidemic. Scavenge for supplies, craft weapons, and face hordes of the infected.",
     "developer": "Techland",
     "publisher": "Techland",
@@ -820,6 +1017,11 @@
     "title": "Just Cause 3",
     "year": 2015,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225540/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_6adf2fe9-cf5b-4a5b-8798-01c0a6ee3be2.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_e6d6585b-7e7f-4b1e-a37a-a42e06245f3b.png",
+      "hub": 0.29
+    },
     "blurb": "With over 1000 km² of complete freedom from sky to seabed, Rico Rodriguez returns to unleash chaos in the most creative and explosive ways imaginable.",
     "developer": "Avalanche Studios",
     "publisher": "Square Enix",
@@ -835,6 +1037,11 @@
     "title": "Mortal Kombat XL",
     "year": 2016,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/307780/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_c6b0a3da-7745-4505-ab96-94328cc37b01.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/b162bcd3-fb79-409d-8522-967264e6f279.png",
+      "hub": 0.2
+    },
     "blurb": "Experience the Next Generation of the #1 Fighting Franchise. Mortal Kombat X combines unparalleled, cinematic presentation with all new gameplay.",
     "developer": "NetherRealm Studios",
     "publisher": "Warner Bros. Games",
@@ -850,6 +1057,11 @@
     "title": "Mortal Kombat 11",
     "year": 2019,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976310/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/f081d3f5-815a-406b-9058-be4dbb4c57a2.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_6db57ac1-1df8-4733-bf9e-6a5871342912.png",
+      "hub": 0.2
+    },
     "blurb": "Mortal Kombat is back and better than ever in the next evolution of the iconic franchise.",
     "developer": "NetherRealm Studios",
     "publisher": "Warner Bros. Games",
@@ -865,6 +1077,11 @@
     "title": "Watch Dogs 2",
     "year": 2016,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_7598f5e8-f563-4c41-bb85-fd58ac366ff3.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/79e151cc-9ebe-49ae-a3f2-4f55632a885e.png",
+      "hub": 0.2
+    },
     "blurb": "Welcome to San Francisco. Play as Marcus, a brilliant young hacker, and join the most notorious hacker group, DedSec. Your objective: execute the biggest hack of history.",
     "developer": "Ubisoft",
     "publisher": "Ubisoft",
@@ -911,6 +1128,10 @@
     "title": "Stardew Valley",
     "year": 2016,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/library_600x900_2x.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_fa8ab2db-a230-4587-8402-311ff53b0d7b.png",
+      "hub": 0.2
+    },
     "blurb": "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life. Can you learn to live off the land and turn these overgrown fields into a thriving home?",
     "developer": "ConcernedApe",
     "publisher": "ConcernedApe",
@@ -926,6 +1147,11 @@
     "title": "Sniper Elite 4",
     "year": 2017,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/312660/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_8939e2f1-df2d-44c8-aaab-b685614d63f8.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/238835f7-e3e3-454f-9840-7fa144fee8fa.png",
+      "hub": 0.2
+    },
     "blurb": "Discover unrivalled sniping freedom in the largest and most advanced World War 2 shooter ever built. Experience tactical third-person combat, gameplay choice and epic longshots across gigantic levels as you liberate wartime Italy from the grip of Fascism.",
     "developer": "Rebellion",
     "publisher": "Rebellion",
@@ -956,6 +1182,11 @@
     "title": "God of War",
     "year": 2018,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/e09a8e8e-7ae6-41b6-84bd-74df7620a7b9.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_4d2d45b6-0093-4541-bafb-c6d2ba1f8537.png",
+      "hub": 0.2
+    },
     "blurb": "His vengeance against the Gods of Olympus years behind him, Kratos now lives as a man in the realm of Norse Gods and monsters. It is in this harsh, unforgiving world that he must fight to survive… and teach his son to do the same.",
     "developer": "Santa Monica Studio",
     "publisher": "PlayStation Publishing LLC",
@@ -971,6 +1202,10 @@
     "title": "Kingdom Come: Deliverance",
     "year": 2018,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/379430/e9ea7b1f4d8339f44e517963039a5a5544176497/library_capsule_2x.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/19fff0d7-28b0-43b2-8e1d-764983a8d7ba.png",
+      "hub": 0.2
+    },
     "blurb": "Story-driven open-world RPG that immerses you in an epic adventure in the Holy Roman Empire. Avenge your parents' death as you battle invading forces, go on game-changing quests, and make influential choices. Explore castles, forests, villages and other realistic settings in medieval Bohemia!",
     "developer": "Warhorse Studios",
     "publisher": "Warhorse Studios",
@@ -1001,6 +1236,11 @@
     "title": "Red Dead Redemption 2",
     "year": 2018,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_848e7e7e-cd89-4513-8e0e-9225c2eccc70.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_265c40ab-cef6-4efc-9fa8-d158bd0c5420.png",
+      "hub": 0.29
+    },
     "blurb": "Arthur Morgan and the Van der Linde Gang are outlaws on the run. With federal agents and bounty hunters massing on their heels, the gang must rob, steal, and fight their way across the rugged heartland in order to survive.",
     "developer": "Rockstar Games",
     "publisher": "Rockstar Games",
@@ -1047,6 +1287,11 @@
     "title": "Cyberpunk 2077",
     "year": 2020,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/6399de67cce3cecadce7900e03f6e09ff910a235/library_capsule_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_4caab0e9-aae4-44eb-b8ab-dcb854de7ecc.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/93ef8399-cd27-41d9-8908-487da84c43c1.png",
+      "hub": 0.29
+    },
     "blurb": "Cyberpunk 2077 is an open-world, action-adventure RPG set in the dark future of Night City — a dangerous megalopolis obsessed with power, glamor, and ceaseless body modification.",
     "developer": "CD PROJEKT RED",
     "publisher": "CD PROJEKT RED",
@@ -1062,6 +1307,11 @@
     "title": "Ghost of Tsushima",
     "year": 2020,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_97ce6119-4596-4878-9eea-937a78c82468.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_06002a48-8304-47b5-9356-196943fcfe92.png",
+      "hub": 0.2
+    },
     "blurb": "A storm is coming. Venture into the complete Ghost of Tsushima DIRECTOR’S CUT on PC; forge your own path through this open-world action adventure and uncover its hidden wonders. Brought to you by Sucker Punch Productions, Nixxes Software and PlayStation Studios.",
     "developer": "Sucker Punch Productions",
     "publisher": "PlayStation Publishing LLC",
@@ -1109,6 +1359,11 @@
     "title": "Ratchet & Clank: Rift Apart",
     "year": 2021,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1895880/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_0df858aa-0410-4731-b2b3-17a6a599a522.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_4fb4b298-b29a-4a23-94b6-9512c2e04342.png",
+      "hub": 0.2
+    },
     "blurb": "Blast your way through an interdimensional adventure with Ratchet and Clank – now on PC! Help them take on an evil emperor from another reality as you jump between action-packed worlds and beyond at hyper-speed!",
     "developer": "Insomniac Games",
     "publisher": "PlayStation Publishing LLC",
@@ -1139,6 +1394,11 @@
     "title": "Stray",
     "year": 2022,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1332010/9c1bae81b2603c25ccf2a8f4944b3b58227005d7/library_capsule_2x.jpg",
+    "spine": "https://images.launchbox-app.com/0a7d179b-3827-4579-99da-2a21ae1e400f.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_1b01efe2-422c-47b4-bc24-7794a8c1534a.png",
+      "hub": 0.2
+    },
     "blurb": "Lost, alone and separated from family, a stray cat must untangle an ancient mystery to escape a long-forgotten cybercity and find their way home.",
     "developer": "BlueTwelve Studio",
     "publisher": "Annapurna Interactive",
@@ -1184,6 +1444,11 @@
     "title": "EA FC 24",
     "year": 2023,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2195250/library_600x900_2x.jpg",
+    "spine": "https://images.launchbox-app.com/r2_3da1e6df-9493-41e4-8927-808033da1bed.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_656c6924-4a3e-4fc9-9ad8-c23a3438cf20.png",
+      "hub": 0.29
+    },
     "blurb": "EA SPORTS FC 24 welcomes you to The World’s Game: the most true-to-football experience ever with HyperMotionV, PlayStyles optimised by Opta, and an enhanced Frostbite Engine.",
     "developer": "EA Canada",
     "publisher": "Electronic Arts",
@@ -1199,6 +1464,10 @@
     "title": "EA FC 25",
     "year": 2024,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2669320/c5ddf022ee6adee9aa6a6a6e8cb9e1c8b8490022/library_600x900_2x.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_2c0eee41-18d7-453d-932a-4755f2dc41bc.png",
+      "hub": 0.2
+    },
     "blurb": "EA SPORTS FC 25 gives you more ways to win for the club. Team up with friends in your favourite modes with the new 5v5 Rush, and manage your club to victory as FC IQ delivers more tactical control than ever before.",
     "developer": "EA Canada",
     "publisher": "Electronic Arts",
@@ -1215,6 +1484,10 @@
     "year": 2023,
     "cover": "https://store-images.s-microsoft.com/image/apps.43296.14307073843249355.48c8ce49-9fa5-4d38-a7cc-0d4111526656.90a0b9d2-fa2c-425f-9ee6-666d3eebfc75?w=720",
     "logo": "https://cdn2.steamgriddb.com/logo/7685b3c7562eecbe1da513d796f6f444.png",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_13911f14-221d-4b42-8feb-23d4ae2a7236.png",
+      "hub": 0.2
+    },
     "blurb": "EA Sports UFC 5 is a mixed martial arts fighting video game developed by EA Vancouver and published by EA Sports. Serving as the sequel to EA Sports UFC 4 (2020), it was released on October 27, 2023, for PlayStation 5 and Xbox Series X/S.",
     "developer": "EA Vancouver",
     "publisher": "Electronic Arts",
@@ -1230,6 +1503,10 @@
     "title": "Stellar Blade",
     "year": 2024,
     "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/6f2bbe8f34fc283f42acbe4ab184e9a40f76ad51/library_600x900_2x.jpg",
+    "disc": {
+      "url": "https://images.launchbox-app.com/r2_7089d3e2-9833-453c-b3dc-94a82d3f4cbf.png",
+      "hub": 0.2
+    },
     "blurb": "Save humanity from extinction in post-apocalyptic action-adventure Stellar Blade. Experience blistering combat and a twisting storyline as you unravel the mysteries of Earth’s downfall.",
     "developer": "SHIFT UP Corporation",
     "publisher": "PlayStation Publishing LLC (excluding China)",
