@@ -16,7 +16,6 @@ import { SPINE, SPINE_INK, SPINE_LIGHT } from "./spine";
 export type ViewerHooks = CaseViewerHooks;
 
 let controller: CaseViewer | null = null;
-let subscribed = false;
 
 function toCaseItem(game: ShelfGame): CaseItem {
   return {
@@ -72,8 +71,7 @@ export function ensureViewer(root: HTMLElement) {
         );
       },
     });
-    if (import.meta.env.DEV && !subscribed) {
-      subscribed = true;
+    if (import.meta.env.DEV) {
       subscribeBack((id, note) => controller?.setNote(id, note));
     }
   }
