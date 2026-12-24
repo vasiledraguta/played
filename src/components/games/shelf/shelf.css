@@ -261,3 +261,7 @@
     filter: brightness(1.2);
   }
 }
+
+[data-game-viewer] .keepcase-stage:focus-visible {
+  outline: none;
+}
