@@ -8,10 +8,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "format": "prettier --write .",
-    "lint": "eslint .",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
     "typecheck": "astro check",
-    "check": "bun run typecheck && bun run lint",
+    "check": "bun run typecheck && bun run lint && bun run format:check",
     "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
@@ -23,15 +24,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1",
-    "prettier-plugin-astro": "^1.1.2",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "sharp": "^0.35.6",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0",
     "wrangler": "^4.170.0"
   }
 }
