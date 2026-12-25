@@ -15,6 +15,4 @@ bun install
 bun run dev
 ```
 
-To add or change a game, see [Local artwork](docs/local-artwork.md).
-
 The game artwork belongs to its publishers.
