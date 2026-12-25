@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "@draguta/keepcase": "^0.1.2",
+    "@draguta/keepcase": "^0.2.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "tailwindcss": "^4.3.5"

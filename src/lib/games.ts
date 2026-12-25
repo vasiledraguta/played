@@ -29,7 +29,6 @@ export async function getGames() {
     discArt: artUrl(id, "disc"),
     hub: data.disc?.hub,
     developer: data.developer ?? "",
-    publisher: data.publisher ?? "",
   }));
 }
 
