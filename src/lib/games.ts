@@ -28,10 +28,8 @@ export async function getGames() {
     spineArt: artUrl(id, "spine"),
     discArt: artUrl(id, "disc"),
     hub: data.disc?.hub,
-    developer: data.developer,
-    publisher: data.publisher,
-    blurb: data.blurb,
-    shots: data.shots.map((_, i) => artUrl(id, `shot-${i + 1}`)),
+    developer: data.developer ?? "",
+    publisher: data.publisher ?? "",
   }));
 }
 

@@ -262,16 +262,6 @@
   }
 }
 
-.keepcase-dialog [data-case-close] {
-  margin: calc(-1 * var(--tap-y)) calc(-1 * var(--tap-x));
-  padding: var(--tap-y) var(--tap-x);
-  color: var(--color-muted);
-}
-
-.keepcase-dialog [data-case-close]:hover {
-  color: var(--color-foreground);
-}
-
-.keepcase-dialog .keepcase-stage:focus-visible {
+[data-game-viewer] .keepcase-stage:focus-visible {
   outline: none;
 }

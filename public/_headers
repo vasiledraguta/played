@@ -13,5 +13,8 @@
 /discs/*
   Cache-Control: public, max-age=31536000, immutable
 
+/games/*
+  Cache-Control: public, max-age=3600
+
 /textures/*
   Cache-Control: public, max-age=604800
