@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import { Font } from "astro:assets";
 import ThemeToggle from "@/components/ThemeToggle.astro";
-import { AUTHOR, HOME_TITLE, SITE_NAME, TAGLINE } from "@/lib/site";
+import { AUTHOR, SITE_NAME, TAGLINE } from "@/lib/site";
 
 interface Props {
   description: string;
@@ -26,8 +26,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const image = new URL("/og-image.jpg", Astro.site);
 const imageAlt =
   "The words played, the games i've spent time with, over two rows of game cases on a wooden shelf.";
-const fullTitle = title ? `${title} | ${SITE_NAME}` : HOME_TITLE;
-const shareTitle = title ? fullTitle : SITE_NAME;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 ---
 
 <html lang="en">
@@ -70,7 +69,7 @@ const shareTitle = title ? fullTitle : SITE_NAME;
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content={shareTitle} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={TAGLINE} />
     <meta property="og:image" content={image} />
     <meta property="og:image:type" content="image/jpeg" />
@@ -81,7 +80,7 @@ const shareTitle = title ? fullTitle : SITE_NAME;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@vasiledraguta" />
     <meta name="twitter:creator" content="@vasiledraguta" />
-    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={TAGLINE} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={imageAlt} />

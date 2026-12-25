@@ -1,7 +1,6 @@
 export const SITE_NAME = "played";
 export const SITE_URL = "https://played.draguta.dev";
 export const AUTHOR = "Vasile Draguța";
-export const HOME_TITLE = `${SITE_NAME} | ${AUTHOR}'s video game shelf`;
 
 export const TAGLINE = "a shelf of the games i've spent time with.";
 
