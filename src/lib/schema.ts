@@ -1,4 +1,4 @@
-import { AUTHOR, HOME_TITLE, SITE_NAME, SITE_URL } from "./site";
+import { AUTHOR, SITE_NAME, SITE_URL } from "./site";
 
 const PERSON = { "@id": "https://draguta.dev/#person" };
 const WEBSITE = { "@id": `${SITE_URL}/#website` };
@@ -27,7 +27,7 @@ export function shelfSchema(description: string) {
       },
       {
         "@type": "CollectionPage",
-        name: HOME_TITLE,
+        name: SITE_NAME,
         description,
         url: `${SITE_URL}/`,
         isPartOf: WEBSITE,
