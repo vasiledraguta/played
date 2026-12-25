@@ -1,46 +1,24 @@
-import { attachCases } from "@draguta/keepcase/dialog";
-import { toCaseItem } from "./caseItem";
-import { parseShelfPayload } from "./payload";
 import { revealShelf } from "./reveal";
 import { createRovingFocus } from "./roving";
 
 function spineOf(event: Event) {
-  return (event.target as Element).closest<HTMLElement>("[data-spine]");
-}
-
-async function loadDetails(id: string) {
-  const res = await fetch(`/games/${id}.json`);
-  return res.ok ? res.json() : {};
+  return (event.target as Element).closest<HTMLElement>("[data-case]");
 }
 
 function initShelf() {
   const room = document.querySelector<HTMLElement>("[data-shelf-room]");
   const shelf = document.querySelector<HTMLElement>("[data-game-shelf]");
-  const dialog =
-    document.querySelector<HTMLDialogElement>("[data-game-viewer]");
+  if (!room || !shelf) return;
 
-  const { sprite, games } = parseShelfPayload();
-  if (room) {
-    revealShelf(room, [
-      sprite,
-      "/textures/oak-rail.webp",
-      "/textures/oak-stile.webp",
-    ]);
-  }
-  if (!shelf || !dialog) return;
+  revealShelf(room, [
+    room.dataset.sprite ?? "",
+    "/textures/oak-rail.webp",
+    "/textures/oak-stile.webp",
+  ]);
 
-  const spines = [...shelf.querySelectorAll<HTMLElement>("[data-spine]")];
-  const roving = createRovingFocus(spines);
-  attachCases(spines, {
-    dialog,
-    item: (spine) => toCaseItem(games[Number(spine.dataset.i)]),
-    details: loadDetails,
-    fonts: {
-      sans: "var(--font-inter)",
-      mono: "var(--font-jetbrains-mono)",
-    },
-  });
-
+  const roving = createRovingFocus([
+    ...shelf.querySelectorAll<HTMLElement>("[data-case]"),
+  ]);
   for (const type of ["focusin", "click"]) {
     shelf.addEventListener(type, (event) => {
       const spine = spineOf(event);
