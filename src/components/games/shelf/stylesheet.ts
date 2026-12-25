@@ -38,7 +38,7 @@ export function buildShelfCss(games: ShelfGame[]) {
   ];
   const spineRules = games.map(
     (game) =>
-      `[data-game-shelf] [data-spine][data-i="${game.index}"] { --i: ${game.index}; --spine: ${game.tone}; }`
+      `[data-game-shelf] [data-i="${game.index}"] { --i: ${game.index}; --spine: ${game.tone}; }`
   );
 
   return [

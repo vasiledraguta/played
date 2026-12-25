@@ -1,9 +1,10 @@
 ---
 import "@draguta/keepcase/styles.css";
 import "./shelf/shelf.css";
+import { CaseShelf } from "@draguta/keepcase/astro";
 import type { ShelfGame } from "@/lib/games";
+import { toCaseItem } from "./shelf/caseItem";
 import { layoutShelf } from "./shelf/layout";
-import { serializeCaseGames } from "./shelf/payload";
 
 interface Props {
   games: ShelfGame[];
@@ -11,7 +12,10 @@ interface Props {
 
 const { games } = Astro.props;
 const { bays } = layoutShelf(games);
-const caseGames = serializeCaseGames(games);
+const fonts = {
+  sans: "var(--font-inter)",
+  mono: "var(--font-jetbrains-mono)",
+};
 ---
 
 <div class="shelf-stage">
@@ -21,41 +25,40 @@ const caseGames = serializeCaseGames(games);
     data-sprite={games[0]?.sprite}
     aria-busy="true"
   >
-    <div class="shelf-furniture" data-game-shelf>
-      {bays.map((bay) =>
-        bay.length === 0 ? (
-          <div class="shelf-bay" aria-hidden="true" />
-        ) : (
-          <ul class="shelf-bay">
-            {bay.map((game) => (
-              <li>
-                <button
-                  type="button"
-                  class="shelf-spine"
-                  aria-haspopup="dialog"
-                  aria-label={`${game.title}, ${game.meta}`}
-                  data-spine
-                  data-i={game.index}
-                />
-              </li>
-            ))}
-          </ul>
-        )
-      )}
-    </div>
+    <CaseShelf
+      items={games.map(toCaseItem)}
+      detailsUrl="/games/[id].json"
+      fonts={fonts}
+    >
+      <div class="shelf-furniture" data-game-shelf>
+        {bays.map((bay) =>
+          bay.length === 0 ? (
+            <div class="shelf-bay" aria-hidden="true" />
+          ) : (
+            <ul class="shelf-bay">
+              {bay.map((game) => (
+                <li>
+                  <button
+                    type="button"
+                    class="shelf-spine"
+                    aria-haspopup="dialog"
+                    aria-label={`${game.title}, ${game.meta}`}
+                    data-case={game.id}
+                    data-i={game.index}
+                  />
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+      </div>
+    </CaseShelf>
   </div>
   <div class="shelf-loader" role="status">
     <span class="shelf-loader-ring" aria-hidden="true"></span>
     <span class="sr-only">Loading shelf</span>
   </div>
 </div>
-
-<script type="application/json" data-shelf-games set:html={caseGames} />
-<dialog data-game-viewer>
-  <button type="button" class="link-item tap" data-case-close>
-    close
-  </button>
-</dialog>
 
 <script>
   import "@/components/games/shelf/init";
