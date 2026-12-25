@@ -15,6 +15,7 @@
 
 /games/*
   Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
 
 /textures/*
   Cache-Control: public, max-age=604800

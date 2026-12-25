@@ -42,10 +42,11 @@ const fonts = {
                     type="button"
                     class="shelf-spine"
                     aria-haspopup="dialog"
-                    aria-label={`${game.title}, ${game.meta}`}
                     data-case={game.id}
                     data-i={game.index}
-                  />
+                  >
+                    <span class="sr-only">{`${game.title}, ${game.meta}`}</span>
+                  </button>
                 </li>
               ))}
             </ul>

@@ -3,13 +3,16 @@ import Layout from "@/layouts/Layout.astro";
 import GameShelf from "@/components/games/GameShelf.astro";
 import { shelfCssHref } from "@/components/games/shelf/stylesheet";
 import { getGames } from "@/lib/games";
+import { shelfSchema } from "@/lib/schema";
+import { describeShelf } from "@/lib/site";
 
 const games = await getGames();
 const sprite = games[0]?.sprite;
 const shelfStylesheet = shelfCssHref(games);
+const description = describeShelf(games.length);
 ---
 
-<Layout>
+<Layout description={description} schema={shelfSchema(description)}>
   <Fragment slot="head">
     <link rel="stylesheet" href={shelfStylesheet} />
     {sprite && (
